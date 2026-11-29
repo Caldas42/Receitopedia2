@@ -113,3 +113,66 @@
 .caixa-mensagem .btn-primary {
   min-width: 5.5rem;
 }
+
+.receita-no-chat {
+  margin-block: 0.35rem 0.5rem;
+}
+
+.cartao-receita-chat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  inline-size: min(18rem, 100%);
+  padding: 0.55rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.65rem;
+  background: var(--papel);
+  color: var(--acento);
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+a.cartao-receita-chat:hover {
+  border-color: var(--acento);
+}
+
+a.cartao-receita-chat:hover strong {
+  text-decoration: underline;
+}
+
+a.cartao-receita-chat:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.capa-receita-chat {
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-radius: 0.45rem;
+  background: #f1e7dc;
+  font-size: 1.3rem;
+  object-fit: cover;
+}
+
+.tipo-receita-chat,
+.estado-receita-chat {
+  display: block;
+  color: #65574e;
+  font-size: 0.75rem;
+}
+
+.tipo-receita-chat {
+  margin-bottom: 0.2rem;
+}
+
+.estado-receita-chat {
+  margin: 0.25rem 0.1rem 0;
+}
+
+.receita-inacessivel {
+  grid-template-columns: auto minmax(0, 1fr);
+  color: #65574e;
+}

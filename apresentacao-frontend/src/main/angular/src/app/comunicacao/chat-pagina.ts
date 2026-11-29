@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { auditTime, Subject } from 'rxjs';
 import { SeletorAmigos } from '../pessoas/seletor-amigos';
 import { Pessoa } from '../pessoas/pessoas-api';
+import { caminhoFoto } from '../receitas/receita-api';
 import { SessaoApi } from '../contas/sessao-api';
 import { ChatApi, Conversa, Grupo, Mensagem } from './chat-api';
 
@@ -23,6 +24,7 @@ type Envio = { conversa: string; id: string; texto: string; arquivos: File[] };
 })
 export class ChatPagina implements OnInit {
   protected readonly api = inject(ChatApi);
+  protected readonly caminhoFoto = caminhoFoto;
   private readonly injector = inject(Injector);
   private readonly destroy = inject(DestroyRef);
   private readonly detector = inject(ChangeDetectorRef);

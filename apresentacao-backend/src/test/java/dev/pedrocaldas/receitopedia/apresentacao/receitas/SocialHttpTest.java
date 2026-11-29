@@ -166,6 +166,9 @@ class SocialHttpTest {
         String rota = CONVERSAS + "/" + conversa + "/receitas-recebidas";
         String primeira = receita(autor, false);
         String segunda = receita(autor, false);
+        UUID fotoPrincipal = UUID.randomUUID();
+        jdbc.update("insert into receita_foto (receita_id, posicao, foto_id, tipo) values (?, 0, ?, 'PNG')",
+                UUID.fromString(segunda), fotoPrincipal);
         for (String id : List.of(primeira, segunda)) {
             assertThat(autor.cliente.escrever(SOCIAL + "/receitas/" + id + "/compartilhamentos", POST,
                     Map.of("destinatarios", List.of(destinataria.id))).getBody().get(0).path("erro").isNull()).isTrue();
@@ -174,6 +177,9 @@ class SocialHttpTest {
         var recebidas = destinataria.cliente.ler(rota).getBody();
         assertThat(recebidas).extracting(item -> item.path("compartilhamento").path("receitaId").asText())
                 .containsExactly(segunda, primeira);
+        assertThat(recebidas.get(0).path("compartilhamento").path("fotoPrincipalId").asText())
+                .isEqualTo(fotoPrincipal.toString());
+        assertThat(recebidas.get(1).path("compartilhamento").path("fotoPrincipalId").isNull()).isTrue();
         assertThat(destinataria.cliente.ler(rota + "?antes=2").getBody()).hasSize(1);
         assertThat(autor.cliente.ler(rota).getBody()).isEmpty();
         assertThat(visitante.cliente.ler(rota).getStatusCode()).isEqualTo(NOT_FOUND);
@@ -185,6 +191,7 @@ class SocialHttpTest {
         var oculta = destinataria.cliente.ler(rota).getBody().get(0).path("compartilhamento");
         assertThat(oculta.path("titulo").isNull()).isTrue();
         assertThat(oculta.path("receitaId").isNull()).isTrue();
+        assertThat(oculta.path("fotoPrincipalId").isNull()).isTrue();
         assertThat(destinataria.cliente.ler(RECEITAS + "/" + segunda).getStatusCode()).isEqualTo(NOT_FOUND);
         var removida = recebidas.get(0);
         String apagar = CONVERSAS + "/" + conversa + "/mensagens/" + removida.path("id").asText()

@@ -135,15 +135,32 @@
             } @else {
               @if (mensagem.compartilhamento; as receita) {
                 @let propria = mensagem.autorId === usuario()?.id;
-                <div class="border rounded p-2 my-1">
-                  <strong>Receita compartilhada</strong>
+                <div class="receita-no-chat">
                   @if (receita.titulo && receita.receitaId) {
-                    <a class="d-block" [routerLink]="['/receitas', receita.receitaId]"
-                       [queryParams]="!propria && !receita.visto ? { compartilhamento: mensagem.id } : {}">{{ receita.titulo }}</a>
-                    @if (!receita.visto && !propria) { <span class="badge text-bg-primary">Não vista</span> }
-                    @if (receita.visto && propria) { <span class="small text-secondary">Receita vista</span> }
+                    <a class="cartao-receita-chat" [routerLink]="['/receitas', receita.receitaId]"
+                       [queryParams]="!propria && !receita.visto ? { compartilhamento: mensagem.id } : {}">
+                      @if (receita.fotoPrincipalId) {
+                        <img class="capa-receita-chat" [src]="caminhoFoto(receita.receitaId, receita.fotoPrincipalId)"
+                             alt="" width="52" height="52" loading="lazy" />
+                      } @else {
+                        <span class="capa-receita-chat" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></span>
+                      }
+                      <span>
+                        <span class="tipo-receita-chat">Receita compartilhada</span>
+                        <strong class="d-block">{{ receita.titulo }}</strong>
+                      </span>
+                      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    @if (!receita.visto && !propria) {
+                      <p class="estado-receita-chat">Receita ainda não aberta</p>
+                    } @else if (receita.visto && propria) {
+                      <p class="estado-receita-chat"><i class="bi bi-check2" aria-hidden="true"></i> Receita aberta</p>
+                    }
                   } @else {
-                    <p class="mb-0">Receita indisponível</p>
+                    <div class="cartao-receita-chat receita-inacessivel">
+                      <span class="capa-receita-chat" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></span>
+                      <span>Receita indisponível</span>
+                    </div>
                   }
                 </div>
               }

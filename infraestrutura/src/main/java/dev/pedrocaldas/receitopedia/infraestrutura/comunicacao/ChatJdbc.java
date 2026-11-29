@@ -48,7 +48,7 @@ import jakarta.persistence.PersistenceContext;
 class ChatJdbc implements ConversasRepositorio {
     private static final String MENSAGENS = """
             select m.*, u.nome_usuario, s.mensagem_id as compartilhamento, r.id as receita_id,
-                s.visto, r.titulo as receita_titulo,
+                s.visto, r.titulo as receita_titulo, foto.foto_id as receita_foto,
                 exists (select 1 from chat_membro p
                     where p.conversa_id = m.conversa_id and p.ativo and p.usuario_id <> m.autor_id
                       and not exists (select 1 from chat_recibo r
@@ -56,6 +56,7 @@ class ChatJdbc implements ConversasRepositorio {
             from chat_mensagem m join usuario u on u.id = m.autor_id
             left join receita_compartilhada s on s.mensagem_id = m.id
             left join receita r on r.id = s.receita_id and not r.privada and (%s)
+            left join receita_foto foto on foto.receita_id = r.id and foto.posicao = 0
             """.formatted(AcessoReceita.autorVisivelSql("r.dono_id", ":ator"));
 
     private final JdbcTemplate jdbc;
@@ -451,7 +452,7 @@ class ChatJdbc implements ConversasRepositorio {
         boolean apagada = rs.getBoolean("apagada");
         var compartilhamento = apagada || uuid(rs, "compartilhamento") == null ? null :
                 new DadosChat.ReceitaCompartilhada(uuid(rs, "receita_id"), rs.getString("receita_titulo"),
-                        rs.getBoolean("visto"));
+                        uuid(rs, "receita_foto"), rs.getBoolean("visto"));
         return new Mensagem(uuid(rs, "id"), rs.getLong("sequencia"), uuid(rs, "autor_id"), rs.getString("nome_usuario"),
                 apagada ? "" : rs.getString("texto"), rs.getLong("versao"),
                 rs.getObject("enviada_em", OffsetDateTime.class).toInstant(), rs.getBoolean("editada"),
