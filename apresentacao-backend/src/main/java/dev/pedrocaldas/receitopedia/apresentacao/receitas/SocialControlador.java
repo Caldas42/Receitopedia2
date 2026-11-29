@@ -41,11 +41,10 @@ class SocialControlador {
         return compartilhamentos.enviar(receita, ator.id(), envio.destinatarios(), envio.mensagem());
     }
 
-    @PutMapping("/compartilhamentos/{id}/{acao}")
+    @PutMapping("/compartilhamentos/{id}/VER")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void compartilhamento(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID id,
-            @PathVariable Compartilhamentos.Acao acao) {
-        compartilhamentos.alterar(ator.id(), id, acao);
+    void marcarCompartilhamentoVisto(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID id) {
+        compartilhamentos.marcarVisto(ator.id(), id);
     }
 
     @GetMapping("/receitas/{receita}/comentarios")

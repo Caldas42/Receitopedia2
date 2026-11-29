@@ -99,17 +99,40 @@ class SocialHttpTest {
         String operacao = SOCIAL + "/compartilhamentos/" + id;
         assertThat(amiga.cliente.escrever(operacao + "/VER", PUT, null).getStatusCode()).isEqualTo(NO_CONTENT);
         assertThat(autor.cliente.ler(dm).getBody().get(0).path("compartilhamento").path("visto").asBoolean()).isTrue();
-        assertThat(amiga.cliente.escrever(operacao + "/REMOVER", PUT, null).getStatusCode()).isEqualTo(NO_CONTENT);
-        assertThat(amiga.cliente.ler(dm).getBody()).isEmpty();
-        assertThat(autor.cliente.ler(dm).getBody()).hasSize(1);
+        String mensagem = dm + "/" + id;
+        long versao = enviado.path("versao").asLong();
+        assertThat(amiga.cliente.escrever(mensagem, PUT, Map.of("versao", versao, "texto", "Outro texto"))
+                .getStatusCode()).isEqualTo(FORBIDDEN);
+        assertThat(amiga.cliente.escrever(mensagem + "?versao=" + versao, DELETE, null)
+                .getStatusCode()).isEqualTo(FORBIDDEN);
+
+        var editada = autor.cliente.escrever(mensagem, PUT, Map.of("versao", versao, "texto", "Vamos amanhã?"));
+        assertThat(editada.getStatusCode()).isEqualTo(OK);
+        assertThat(editada.getBody().path("editada").asBoolean()).isTrue();
+        assertThat(amiga.cliente.ler(dm).getBody().get(0).path("texto").asText()).isEqualTo("Vamos amanhã?");
+        assertThat(amiga.cliente.ler(dm).getBody().get(0).path("compartilhamento").path("receitaId").asText()).isEqualTo(receita);
+        assertThat(autor.cliente.escrever(mensagem + "?versao=" + versao, DELETE, null)
+                .getStatusCode()).isEqualTo(CONFLICT);
+        var apagada = autor.cliente.escrever(mensagem + "?versao=" + editada.getBody().path("versao").asLong(), DELETE, null);
+        assertThat(apagada.getStatusCode()).isEqualTo(OK);
+        var historico = amiga.cliente.ler(dm).getBody();
+        assertThat(historico.get(0).path("apagada").asBoolean()).isTrue();
+        assertThat(historico.get(0).path("texto").asText()).isEmpty();
+        assertThat(historico.get(0).path("compartilhamento").isNull()).isTrue();
+        assertThat(amiga.cliente.escrever(operacao + "/VER", PUT, null).getStatusCode()).isEqualTo(NOT_FOUND);
         assertThat(amiga.cliente.ler(detalhe).getStatusCode()).isEqualTo(OK);
-        assertThat(autor.cliente.escrever(operacao + "/REVOGAR", PUT, null).getStatusCode()).isEqualTo(NO_CONTENT);
+
         assertThat(autor.cliente.escrever(rota + "/compartilhamentos", POST, Map.of("destinatarios", List.of(amiga.id)))
                 .getBody().get(0).path("erro").isNull()).isTrue();
-        String novoId = autor.cliente.ler(dm).getBody().get(0).path("id").asText();
-        assertThat(autor.cliente.escrever(SOCIAL + "/compartilhamentos/" + novoId + "/REVOGAR", PUT, null)
-                .getStatusCode()).isEqualTo(NO_CONTENT);
-        assertThat(amiga.cliente.ler(detalhe).getStatusCode()).isEqualTo(OK);
+        var nova = autor.cliente.ler(dm).getBody().get(0);
+        String novoId = nova.path("id").asText();
+        String novoCaminho = dm + "/" + novoId;
+        assertThat(autor.cliente.escrever(novoCaminho, PUT, Map.of("versao", nova.path("versao").asLong(), "texto", "Oi"))
+                .getStatusCode()).isEqualTo(FORBIDDEN);
+        jdbc.update("update chat_mensagem set enviada_em = ? where id = ?",
+                OffsetDateTime.now().minusMinutes(16), UUID.fromString(novoId));
+        assertThat(autor.cliente.escrever(novoCaminho + "?versao=" + nova.path("versao").asLong(), DELETE, null)
+                .getStatusCode()).isEqualTo(FORBIDDEN);
         assertThat(amiga.cliente.escrever("/backend/pessoas/" + autor.id + "/seguimento", DELETE, null)
                 .getStatusCode()).isEqualTo(NO_CONTENT);
         assertThat(amiga.cliente.ler(dm).getStatusCode()).isEqualTo(NOT_FOUND);
@@ -155,8 +178,10 @@ class SocialHttpTest {
         assertThat(oculta.path("titulo").isNull()).isTrue();
         assertThat(oculta.path("receitaId").isNull()).isTrue();
         assertThat(destinataria.cliente.ler(RECEITAS + "/" + segunda).getStatusCode()).isEqualTo(NOT_FOUND);
-        String remover = SOCIAL + "/compartilhamentos/" + recebidas.get(0).path("id").asText() + "/REMOVER";
-        assertThat(destinataria.cliente.escrever(remover, PUT, null).getStatusCode()).isEqualTo(NO_CONTENT);
+        var removida = recebidas.get(0);
+        String apagar = CONVERSAS + "/" + conversa + "/mensagens/" + removida.path("id").asText()
+                + "?versao=" + removida.path("versao").asLong();
+        assertThat(autor.cliente.escrever(apagar, DELETE, null).getStatusCode()).isEqualTo(OK);
         assertThat(destinataria.cliente.ler(rota).getBody()).hasSize(1);
     }
 

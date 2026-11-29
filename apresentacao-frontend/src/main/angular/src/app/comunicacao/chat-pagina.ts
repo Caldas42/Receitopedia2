@@ -3,7 +3,6 @@ import {
   Injector, OnInit, signal, viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SocialApi, AcaoCompartilhamento } from '../receitas/social-api';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -24,8 +23,6 @@ type Envio = { conversa: string; id: string; texto: string; arquivos: File[] };
 })
 export class ChatPagina implements OnInit {
   protected readonly api = inject(ChatApi);
-  private readonly social = inject(SocialApi);
-  protected readonly alterandoCompartilhamento = signal(false);
   private readonly injector = inject(Injector);
   private readonly destroy = inject(DestroyRef);
   private readonly detector = inject(ChangeDetectorRef);
@@ -220,24 +217,6 @@ export class ChatPagina implements OnInit {
         await this.api.apagar(conversa, mensagem);
         await this.sincronizar();
       });
-    }
-  }
-
-  protected async alterarCompartilhamento(id: string, acao: AcaoCompartilhamento) {
-    this.alterandoCompartilhamento.set(true);
-    this.erro.set('');
-    try {
-      await this.social.compartilhamento(id, acao);
-      if (acao === 'REMOVER') {
-        this.mensagens.update(itens => itens.filter(item => item.id !== id));
-      } else {
-        this.mensagens.update(itens => itens.map(item => item.id === id && item.compartilhamento
-          ? { ...item, compartilhamento: { ...item.compartilhamento, ativo: false } } : item));
-      }
-    } catch {
-      this.erro.set('Não foi possível atualizar o compartilhamento.');
-    } finally {
-      this.alterandoCompartilhamento.set(false);
     }
   }
 

@@ -78,12 +78,6 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
         } catch (ReceitaNaoEncontrada erro) {
             return new Resultado(alvo, "A receita não está disponível para este amigo.");
         }
-        if (Boolean.TRUE.equals(jdbc.queryForObject("""
-                select exists (select 1 from receita_compartilhada
-                    where receita_id = ? and remetente = ? and destinatario = ? and ativo)
-                """, Boolean.class, receita, ator, alvo))) {
-            return new Resultado(alvo, "A receita já foi compartilhada com este amigo.");
-        }
         var par = SeguimentosJdbc.Par.de(ator, alvo);
         var conversa = jdbc.queryForObject("""
                 select id from chat_conversa where dm_primeiro = ? and dm_segundo = ?
@@ -93,6 +87,12 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
                     (autor_id = ? and alvo_id = ?) or (autor_id = ? and alvo_id = ?))
                 """, Boolean.class, ator, alvo, alvo, ator))) {
             return new Resultado(alvo, "O envio está bloqueado nesta conversa.");
+        }
+        if (Boolean.TRUE.equals(jdbc.queryForObject("""
+                select exists (select 1 from receita_compartilhada s join chat_mensagem m on m.id = s.mensagem_id
+                    where s.receita_id = ? and s.remetente = ? and s.destinatario = ? and not m.apagada)
+                """, Boolean.class, receita, ator, alvo))) {
+            return new Resultado(alvo, "A receita já foi compartilhada com este amigo.");
         }
         UUID id = UUID.randomUUID();
         chat.enviarReceita(ator, conversa, id, texto);
@@ -105,21 +105,21 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
 
 
     @Override
-    public void alterar(UUID ator, UUID id, Acao acao) {
+    public void marcarVisto(UUID ator, UUID id) {
         transacoes.executeWithoutResult(status -> {
-            String filtro = acao == Acao.REVOGAR ? "remetente = ?" : "destinatario = ? and not removido";
-            String coluna = switch (acao) {
-                case VER -> "visto = true";
-                case REMOVER -> "removido = true";
-                case REVOGAR -> "ativo = false";
-            };
-            String receitaDisponivel = acao == Acao.VER ? " and receita_id is not null" : "";
-            if (jdbc.update("update receita_compartilhada set " + coluna
-                    + " where mensagem_id = ? and ativo and " + filtro + receitaDisponivel, id, ator) == 0) {
+            var conversas = jdbc.queryForList("""
+                    select m.conversa_id
+                    from receita_compartilhada s join chat_mensagem m on m.id = s.mensagem_id
+                    join chat_conversa c on c.id = m.conversa_id
+                    where s.mensagem_id = ? and s.destinatario = ? and not s.removido
+                        and s.receita_id is not null and m.processada and not m.apagada and c.dm_ativa
+                    """, UUID.class, id, ator);
+            if (conversas.isEmpty()) {
                 throw new ConversaIndisponivel();
             }
-            UUID conversa = jdbc.queryForObject("select conversa_id from chat_mensagem where id = ?", UUID.class, id);
-            eventos.registrar(Evento.novo(DadosChat.ALTERADA, conversa, null));
+            if (jdbc.update("update receita_compartilhada set visto = true where mensagem_id = ? and not visto", id) != 0) {
+                eventos.registrar(Evento.novo(DadosChat.ALTERADA, conversas.get(0), null));
+            }
         });
     }
 }

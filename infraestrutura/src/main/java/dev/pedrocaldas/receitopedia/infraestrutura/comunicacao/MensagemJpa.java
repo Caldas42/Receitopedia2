@@ -31,6 +31,7 @@ class MensagemJpa {
     UUID autorId() { return autorId; }
     OffsetDateTime enviadaEm() { return enviadaEm; }
     boolean apagada() { return apagada; }
+    boolean temTexto() { return !texto.isBlank(); }
     long versao() { return versao; }
 
     void editar(String texto, String chave) {

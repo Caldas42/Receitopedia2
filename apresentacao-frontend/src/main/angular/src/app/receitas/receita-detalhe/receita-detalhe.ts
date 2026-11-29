@@ -93,7 +93,7 @@ export class ReceitaDetalhe implements OnInit {
           this.receita.set(receita);
           const compartilhamento = this.rota.snapshot.queryParamMap.get('compartilhamento');
           if (compartilhamento) {
-            void this.social.compartilhamento(compartilhamento, 'VER').catch(() => {
+            void this.social.marcarCompartilhamentoVisto(compartilhamento).catch(() => {
               this.falhaCompartilhamento.set('Não foi possível marcar o compartilhamento como visto.');
             });
           }

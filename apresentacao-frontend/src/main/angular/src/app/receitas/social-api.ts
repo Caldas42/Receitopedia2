@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-export type AcaoCompartilhamento = 'VER' | 'REMOVER' | 'REVOGAR';
 export type Ordem = 'RECENTES' | 'CURTIDOS';
 export type Periodo = 'TODO' | 'MES' | 'ANO';
 
@@ -44,8 +43,8 @@ export class SocialApi {
       this.receita(id) + '/compartilhamentos', { destinatarios, mensagem }));
   }
 
-  compartilhamento(id: string, acao: AcaoCompartilhamento) {
-    return firstValueFrom(this.http.put<void>(`${raiz}/compartilhamentos/${id}/${acao}`, null));
+  marcarCompartilhamentoVisto(id: string) {
+    return firstValueFrom(this.http.put<void>(`${raiz}/compartilhamentos/${id}/VER`, null));
   }
 
   comentarios(id: string, pagina: number, ordem: Ordem) {

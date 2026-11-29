@@ -24,7 +24,7 @@ export interface Mensagem {
   editada: boolean;
   apagada: boolean;
   status: 'ENVIADA' | 'ENTREGUE' | 'LIDA';
-  compartilhamento: { receitaId: string | null; titulo: string | null; ativo: boolean; visto: boolean } | null;
+  compartilhamento: { receitaId: string | null; titulo: string | null; visto: boolean } | null;
   anexos: { id: string; tipo: string; miniatura: boolean }[];
 }
 
