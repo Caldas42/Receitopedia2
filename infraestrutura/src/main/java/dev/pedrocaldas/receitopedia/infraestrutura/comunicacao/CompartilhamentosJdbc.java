@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.Compartilhamentos;
+import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaNaoEncontrada;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -72,6 +73,11 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
             return new Resultado(alvo, "O destinatário precisa ser seu amigo.");
         }
         validarReceita(receita, ator, true);
+        try {
+            acesso.exigir(receita, alvo, false);
+        } catch (ReceitaNaoEncontrada erro) {
+            return new Resultado(alvo, "A receita não está disponível para este amigo.");
+        }
         if (Boolean.TRUE.equals(jdbc.queryForObject("""
                 select exists (select 1 from receita_compartilhada
                     where receita_id = ? and remetente = ? and destinatario = ? and ativo)

@@ -15,6 +15,6 @@ public interface Avaliacoes {
     Resumo resumo(UUID receita, UUID ator);
     void avaliar(UUID receita, UUID ator, int nota);
     void remover(UUID receita, UUID ator);
-    Ranking ranking(Periodo periodo, int pagina);
+    Ranking ranking(Periodo periodo, int pagina, UUID visitante);
     List<Avaliacao> minhas(UUID ator);
 }

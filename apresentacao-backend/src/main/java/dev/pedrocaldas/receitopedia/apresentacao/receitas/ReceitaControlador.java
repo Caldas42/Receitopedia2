@@ -77,15 +77,22 @@ public class ReceitaControlador {
     }
 
     @GetMapping
-    public ResponseEntity<List<ReceitaResumo>> listar(@RequestParam(defaultValue = "") String busca,
+    public ResponseEntity<List<ReceitaResumo>> listar(@AuthenticationPrincipal UsuarioPrincipal visitante,
+            @RequestParam(defaultValue = "") String busca,
             @RequestParam(defaultValue = "0") int pagina) {
-        return respostaPaginada(servico.listar(new BuscaReceitas(busca, pagina)));
+        return respostaPaginada(servico.listar(visitante == null ? null : visitante.id(), new BuscaReceitas(busca, pagina)));
     }
 
     @GetMapping("/minhas")
     public ResponseEntity<List<ReceitaResumo>> minhas(@AuthenticationPrincipal UsuarioPrincipal usuario,
             @RequestParam(defaultValue = "") String busca, @RequestParam(defaultValue = "0") int pagina) {
         return respostaPaginada(servico.listarDoDono(usuario.id(), new BuscaReceitas(busca, pagina)));
+    }
+
+    @GetMapping("/perfil/{dono}")
+    public ResponseEntity<List<ReceitaResumo>> listarPerfil(@PathVariable UUID dono,
+            @AuthenticationPrincipal UsuarioPrincipal visitante, @RequestParam(defaultValue = "0") int pagina) {
+        return respostaPaginada(servico.listarPerfil(dono, visitante == null ? null : visitante.id(), new BuscaReceitas("", pagina)));
     }
 
     private ResponseEntity<List<ReceitaResumo>> respostaPaginada(PaginaReceitas pagina) {

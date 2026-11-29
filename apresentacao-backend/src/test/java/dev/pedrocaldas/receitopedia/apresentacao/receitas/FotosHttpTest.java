@@ -144,6 +144,46 @@ class FotosHttpTest {
         assertThat(arquivosNoDisco()).isEmpty();
     }
 
+    @Test
+    void protegeFotoNosDoisTiposDePrivacidade() throws IOException {
+        var criada = enviar(dono, POST, RECEITAS, dados(0), List.of(gerarImagem("png")));
+        assertThat(criada.getStatusCode()).isEqualTo(CREATED);
+        var receita = criada.getBody();
+        String id = receita.path("id").asText();
+        String caminho = RECEITAS + "/" + id;
+        String fotoId = receita.path("fotos").get(0).path("id").asText();
+        String foto = caminho + "/fotos/" + fotoId;
+        var visitante = new ClienteReceitopedia(porta);
+        visitante.criarContaESessao();
+        String donaId = dono.ler("/backend/sessao").getBody().path("id").asText();
+        String seguimento = "/backend/pessoas/" + donaId + "/seguimento";
+        assertThat(visitante.escrever(seguimento, PUT, null).getStatusCode()).isEqualTo(NO_CONTENT);
+
+        assertThat(dono.escrever("/backend/pessoas/privacidade", PUT, Map.of("privado", true)).getStatusCode())
+                .isEqualTo(NO_CONTENT);
+        assertThat(new ClienteReceitopedia(porta).baixar(foto).getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(visitante.baixar(foto).getStatusCode()).isEqualTo(OK);
+
+        var edicao = dados(0);
+        edicao.put("versao", receita.path("versao").asLong());
+        edicao.put("fotosMantidas", List.of(fotoId));
+        edicao.put("privada", true);
+        var privada = enviar(dono, PUT, caminho, edicao, List.of());
+        assertThat(privada.getStatusCode()).isEqualTo(OK);
+        assertThat(visitante.ler(caminho).getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(visitante.baixar(foto).getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(dono.baixar(foto).getStatusCode()).isEqualTo(OK);
+        assertThat(dono.ler(RECEITAS + "/minhas").getBody()).anyMatch(r ->
+                r.path("id").asText().equals(id) && r.path("privada").asBoolean());
+        assertThat(dono.ler(RECEITAS + "/perfil/" + donaId).getBody())
+                .noneMatch(r -> r.path("id").asText().equals(id));
+
+        edicao.put("versao", privada.getBody().path("versao").asLong());
+        edicao.put("privada", false);
+        assertThat(enviar(dono, PUT, caminho, edicao, List.of()).getStatusCode()).isEqualTo(OK);
+        assertThat(visitante.baixar(foto).getStatusCode()).isEqualTo(OK);
+    }
+
     private List<String> arquivosNoDisco() throws IOException {
         try (var arquivos = Files.list(diretorio)) {
             return arquivos.map(arquivo -> arquivo.getFileName().toString()).toList();

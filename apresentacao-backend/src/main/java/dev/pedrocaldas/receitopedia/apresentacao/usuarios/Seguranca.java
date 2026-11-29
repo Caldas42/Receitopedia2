@@ -57,6 +57,7 @@ class Seguranca {
                 .exceptionHandling(excecoes -> excecoes.authenticationEntryPoint(
                         (requisicao, resposta, erro) -> resposta.setStatus(SC_UNAUTHORIZED)))
                 .authorizeHttpRequests(acesso -> acesso
+                        .requestMatchers(HttpMethod.GET, "/backend/pessoas/perfis", "/backend/pessoas/perfis/*").permitAll()
                         .requestMatchers("/backend/sessao", "/backend/receitas/minhas", "/backend/chat/**", "/backend/pessoas", "/backend/pessoas/**").authenticated()
                         .requestMatchers("/backend/social/compartilhamentos/**",
                                 "/backend/social/minhas-avaliacoes").authenticated()

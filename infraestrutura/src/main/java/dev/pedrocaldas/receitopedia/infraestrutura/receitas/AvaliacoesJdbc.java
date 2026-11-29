@@ -11,6 +11,8 @@ import java.util.UUID;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.Avaliacoes;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,10 +24,12 @@ public class AvaliacoesJdbc implements Avaliacoes {
     private static final int TAMANHO = 10;
     private final JdbcTemplate jdbc;
     private final AcessoReceita acesso;
+    private final NamedParameterJdbcTemplate consultas;
 
-    AvaliacoesJdbc(JdbcTemplate jdbc, AcessoReceita acesso) {
+    AvaliacoesJdbc(JdbcTemplate jdbc, AcessoReceita acesso, NamedParameterJdbcTemplate consultas) {
         this.jdbc = jdbc;
         this.acesso = acesso;
+        this.consultas = consultas;
     }
 
 
@@ -76,7 +80,7 @@ public class AvaliacoesJdbc implements Avaliacoes {
         jdbc.update("delete from receita_avaliacao where receita_id = ? and usuario_id = ?", receita, ator);
     }
 
-    public Ranking ranking(Periodo periodo, int pagina) {
+    public Ranking ranking(Periodo periodo, int pagina, UUID visitante) {
         if (pagina < 0) {
             throw new IllegalArgumentException("Informe uma página válida.");
         }
@@ -86,28 +90,28 @@ public class AvaliacoesJdbc implements Avaliacoes {
             case ANO -> agora.minusYears(1);
             case TODO -> null;
         };
-        String filtro = desde == null ? "" : " and a.avaliada_em >= ?\n";
-        var parametros = desde == null ? new Object[]{TAMANHO + 1, (long) pagina * TAMANHO}
-                : new Object[]{desde, TAMANHO + 1, (long) pagina * TAMANHO};
-        var itens = jdbc.query("""
+        String periodoSql = desde == null ? "" : " and a.avaliada_em >= :desde";
+        var parametros = new MapSqlParameterSource("visitante", visitante).addValue("desde", desde)
+                .addValue("limite", TAMANHO + 1).addValue("inicio", (long) pagina * TAMANHO);
+        var itens = consultas.query("""
                 select r.id, r.titulo, avg(cast(a.nota as decimal(20,10))) as media, count(*) as total
                 from receita_avaliacao a join receita r on r.id = a.receita_id
-                where not r.privada
-                """ + filtro + """
+                where not r.privada and (%s) %s
                 group by r.id, r.titulo having count(*) >= 3
-                order by media desc, total desc, r.id limit ? offset ?
-                """, (rs, i) -> new Item(rs.getObject(1, UUID.class), rs.getString(2),
-                rs.getBigDecimal(3).setScale(1, RoundingMode.HALF_UP), rs.getLong(4)), parametros);
+                order by media desc, total desc, r.id limit :limite offset :inicio
+                """.formatted(AcessoReceita.autorVisivelSql("r.dono_id", ":visitante"), periodoSql), parametros, (rs, i) -> new Item(rs.getObject(1, UUID.class), rs.getString(2),
+                rs.getBigDecimal(3).setScale(1, RoundingMode.HALF_UP), rs.getLong(4)));
         boolean temProxima = itens.size() > TAMANHO;
         return new Ranking(temProxima ? itens.subList(0, TAMANHO) : itens, temProxima);
     }
 
     public List<Avaliacao> minhas(UUID ator) {
-        return jdbc.query("""
-                select r.id, case when not r.privada then r.titulo end, a.nota, a.avaliada_em
+        return consultas.query("""
+                select r.id, case when not r.privada and (%s) then r.titulo end, a.nota, a.avaliada_em
                 from receita_avaliacao a join receita r on r.id = a.receita_id
-                where a.usuario_id = ? order by a.avaliada_em desc, r.id
-                """, (rs, i) -> new Avaliacao(rs.getObject(1, UUID.class), rs.getString(2), rs.getInt(3),
-                rs.getObject(4, OffsetDateTime.class)), ator);
+                where a.usuario_id = :ator order by a.avaliada_em desc, r.id
+                """.formatted(AcessoReceita.autorVisivelSql("r.dono_id", ":ator")), new MapSqlParameterSource("ator", ator),
+                (rs, i) -> new Avaliacao(rs.getObject(1, UUID.class), rs.getString(2), rs.getInt(3),
+                        rs.getObject(4, OffsetDateTime.class)));
     }
 }

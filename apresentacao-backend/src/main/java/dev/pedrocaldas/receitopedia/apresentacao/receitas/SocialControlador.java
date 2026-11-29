@@ -105,9 +105,9 @@ class SocialControlador {
     }
 
     @GetMapping("/ranking")
-    Avaliacoes.Ranking ranking(@RequestParam(defaultValue = "TODO") Avaliacoes.Periodo periodo,
+    Avaliacoes.Ranking ranking(@AuthenticationPrincipal UsuarioPrincipal visitante, @RequestParam(defaultValue = "TODO") Avaliacoes.Periodo periodo,
             @RequestParam(defaultValue = "0") int pagina) {
-        return avaliacoes.ranking(periodo, pagina);
+        return avaliacoes.ranking(periodo, pagina, id(visitante));
     }
 
     @GetMapping("/minhas-avaliacoes")

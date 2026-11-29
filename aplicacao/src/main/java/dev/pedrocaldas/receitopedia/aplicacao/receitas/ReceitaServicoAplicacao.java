@@ -22,12 +22,16 @@ public class ReceitaServicoAplicacao {
         return repositorio.adicionar(Receita.nova(dados, dono), fotos, selecionarCategorias(categorias));
     }
 
-    public PaginaReceitas listar(BuscaReceitas busca) {
-        return repositorio.buscar(null, busca);
+    public PaginaReceitas listar(UUID visitante, BuscaReceitas busca) {
+        return repositorio.buscar(null, visitante, false, busca);
     }
 
     public PaginaReceitas listarDoDono(UUID donoId, BuscaReceitas busca) {
-        return repositorio.buscar(Objects.requireNonNull(donoId), busca);
+        return repositorio.buscar(Objects.requireNonNull(donoId), donoId, true, busca);
+    }
+
+    public PaginaReceitas listarPerfil(UUID donoId, UUID visitante, BuscaReceitas busca) {
+        return repositorio.buscar(Objects.requireNonNull(donoId), visitante, false, busca);
     }
 
     public Receita visualizar(UUID id) {

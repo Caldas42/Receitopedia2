@@ -64,13 +64,19 @@ public class ReceitaRepositorioJpa implements ReceitaRepositorio {
 
     @Override
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public PaginaReceitas buscar(UUID donoId, BuscaReceitas busca) {
+    public PaginaReceitas buscar(UUID donoId, UUID visitante, boolean incluirPrivadas, BuscaReceitas busca) {
         var palavras = busca.palavras();
         var condicoes = new ArrayList<String>();
         if (donoId != null) {
             condicoes.add("receita.dono.id = :donoId");
-        } else {
+        }
+        if (!incluirPrivadas) {
             condicoes.add("not receita.privada");
+            condicoes.add("""
+                    (dono.id is null or not dono.perfilPrivado or dono.id = :visitante or exists (
+                        select 1 from SeguimentoJpa s where s.id.seguidorId = :visitante and s.id.seguidoId = dono.id
+                    ))
+                    """);
         }
         for (int i = 0; i < palavras.size(); i++) {
             condicoes.add("""
@@ -85,7 +91,7 @@ public class ReceitaRepositorioJpa implements ReceitaRepositorio {
         String filtro = condicoes.isEmpty() ? "" : "where " + String.join(" and ", condicoes);
         var consulta = entidades.createQuery("""
                 select new dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaResumo(
-                    receita.id, receita.titulo, receita.descricao, receita.tempoMinutos, foto.id, dono.nomeUsuario)
+                    receita.id, receita.titulo, receita.descricao, receita.tempoMinutos, foto.id, dono.nomeUsuario, receita.privada)
                 from ReceitaJpa receita
                 left join receita.dono dono
                 left join receita.fotos foto on index(foto) = 0
@@ -94,6 +100,9 @@ public class ReceitaRepositorioJpa implements ReceitaRepositorio {
                 """.formatted(filtro), ReceitaResumo.class);
         if (donoId != null) {
             consulta.setParameter("donoId", donoId);
+        }
+        if (!incluirPrivadas) {
+            consulta.setParameter("visitante", visitante);
         }
         for (int i = 0; i < palavras.size(); i++) {
             consulta.setParameter("termo" + i, trechoLiteral(palavras.get(i)));

@@ -10,7 +10,7 @@ import dev.pedrocaldas.receitopedia.dominio.receitas.SelecaoCategorias;
 public interface ReceitaRepositorio {
     Receita adicionar(Receita receita, AlteracaoFotos fotos, SelecaoCategorias categorias);
 
-    PaginaReceitas buscar(UUID donoId, BuscaReceitas busca);
+    PaginaReceitas buscar(UUID donoId, UUID visitante, boolean incluirPrivadas, BuscaReceitas busca);
 
     Optional<Receita> encontrar(UUID id);
 

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServico;
 import dev.pedrocaldas.receitopedia.aplicacao.usuarios.CadastrarUsuario;
 import dev.pedrocaldas.receitopedia.aplicacao.usuarios.CadastroDuplicado;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastroInvalido;
@@ -26,9 +27,11 @@ import dev.pedrocaldas.receitopedia.dominio.usuarios.Papel;
 @RequestMapping("/backend")
 class ContaControlador {
     private final CadastrarUsuario cadastro;
+    private final PessoasServico pessoas;
 
-    ContaControlador(CadastrarUsuario cadastro) {
+    ContaControlador(CadastrarUsuario cadastro, PessoasServico pessoas) {
         this.cadastro = cadastro;
+        this.pessoas = pessoas;
     }
 
     @PostMapping("/usuarios")
@@ -39,7 +42,8 @@ class ContaControlador {
 
     @GetMapping("/sessao")
     Sessao sessao(@AuthenticationPrincipal UsuarioPrincipal pessoa) {
-        return new Sessao(pessoa.id(), pessoa.nomeUsuario(), pessoa.papel());
+        boolean privado = pessoas.perfil(pessoa.id(), pessoa.id()).perfilPrivado();
+        return new Sessao(pessoa.id(), pessoa.nomeUsuario(), pessoa.papel(), privado);
     }
 
     @GetMapping("/csrf")
@@ -68,6 +72,6 @@ class ContaControlador {
         }
     }
 
-    record Sessao(UUID id, String nomeUsuario, Papel papel) {
+    record Sessao(UUID id, String nomeUsuario, Papel papel, boolean perfilPrivado) {
     }
 }

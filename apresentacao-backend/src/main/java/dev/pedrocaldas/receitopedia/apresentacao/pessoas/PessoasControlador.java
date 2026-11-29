@@ -1,6 +1,6 @@
 package dev.pedrocaldas.receitopedia.apresentacao.pessoas;
 
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.context.annotation.Bean;
@@ -35,8 +35,8 @@ class PessoasControlador {
     }
 
     @GetMapping("/{alvo}/seguimento")
-    Map<String, Boolean> segue(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID alvo) {
-        return Map.of("seguindo", servico.segue(ator.id(), alvo));
+    PessoasRepositorio.EstadoSeguimento segue(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID alvo) {
+        return servico.estado(ator.id(), alvo);
     }
 
     @PutMapping("/{alvo}/seguimento")
@@ -50,6 +50,45 @@ class PessoasControlador {
     void deixarDeSeguir(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID alvo) {
         servico.alterarSeguimento(ator.id(), alvo, false);
     }
+
+    @GetMapping("/perfis")
+    List<PessoasRepositorio.IdentidadePerfil> buscarPerfis(@RequestParam(defaultValue = "") String busca) {
+        return servico.buscarPerfis(busca);
+    }
+
+    @GetMapping("/perfis/{dono}")
+    PessoasRepositorio.Perfil perfil(@AuthenticationPrincipal UsuarioPrincipal visitante, @PathVariable UUID dono) {
+        return servico.perfil(visitante == null ? null : visitante.id(), dono);
+    }
+
+    @PutMapping("/privacidade")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void privacidade(@AuthenticationPrincipal UsuarioPrincipal dono, @RequestBody Privacidade dados) {
+        if (dados.privado() == null) {
+            throw new IllegalArgumentException("Informe se o perfil é privado.");
+        }
+        servico.alterarPrivacidade(dono.id(), dados.privado());
+    }
+
+    @GetMapping("/solicitacoes")
+    PessoasServico.Pagina solicitacoes(@AuthenticationPrincipal UsuarioPrincipal dono,
+            @RequestParam(defaultValue = "") String cursor) {
+        return servico.solicitacoes(dono.id(), cursor);
+    }
+
+    @PutMapping("/solicitacoes/{solicitante}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void aceitar(@AuthenticationPrincipal UsuarioPrincipal dono, @PathVariable UUID solicitante) {
+        servico.responderSolicitacao(dono.id(), solicitante, true);
+    }
+
+    @DeleteMapping("/solicitacoes/{solicitante}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void recusar(@AuthenticationPrincipal UsuarioPrincipal dono, @PathVariable UUID solicitante) {
+        servico.responderSolicitacao(dono.id(), solicitante, false);
+    }
+
+    record Privacidade(Boolean privado) {}
 
     @ExceptionHandler(IllegalArgumentException.class)
     ProblemDetail invalido(IllegalArgumentException erro) {

@@ -16,7 +16,6 @@ import java.util.UUID;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +39,7 @@ import dev.pedrocaldas.receitopedia.dominio.receitas.TextosReceitas;
 import dev.pedrocaldas.receitopedia.dominio.receitas.TipoFoto;
 import dev.pedrocaldas.receitopedia.infraestrutura.fotos.FotosEmDisco;
 import dev.pedrocaldas.receitopedia.infraestrutura.pessoas.SeguimentosJdbc;
+import dev.pedrocaldas.receitopedia.infraestrutura.receitas.AcessoReceita;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PersistenceContext;
@@ -55,8 +55,8 @@ class ChatJdbc implements ConversasRepositorio {
                         where r.mensagem_id = m.id and r.usuario_id = p.usuario_id and r.lida_em is not null)) as leitura_pendente
             from chat_mensagem m join usuario u on u.id = m.autor_id
             left join receita_compartilhada s on s.mensagem_id = m.id
-            left join receita r on r.id = s.receita_id and not r.privada
-            """;
+            left join receita r on r.id = s.receita_id and not r.privada and (%s)
+            """.formatted(AcessoReceita.autorVisivelSql("r.dono_id", ":ator"));
 
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate consultas;
@@ -118,7 +118,7 @@ class ChatJdbc implements ConversasRepositorio {
             RegrasConversa.conferirBloqueio(bloqueado(inicial.par()));
         }
         var atual = acessar(ator, conversa, true);
-        var existente = mensagens(MENSAGENS + " where m.id = ?", id);
+        var existente = mensagemPorId(ator, id);
         if (!existente.isEmpty()) {
             var linha = existente.get(0);
             Boolean mesmaConversa = jdbc.queryForObject("select conversa_id = ? from chat_mensagem where id = ?",
@@ -145,7 +145,7 @@ class ChatJdbc implements ConversasRepositorio {
         }
         arquivos.gravar(anexos);
         eventos.registrar(Evento.novo(ENVIADA, conversa, id));
-        return anexar(mensagens(MENSAGENS + " where m.id = ?", id)).get(0);
+        return anexar(mensagemPorId(ator, id)).get(0);
     }
 
     @Override
@@ -365,7 +365,7 @@ class ChatJdbc implements ConversasRepositorio {
             throw new ConflitoMensagem("A mensagem já foi alterada. Atualize a conversa.");
         }
         avisar(conversa, null);
-        return anexar(mensagens(MENSAGENS + " where m.id = ?", id)).get(0);
+        return anexar(mensagemPorId(ator, id)).get(0);
     }
 
     @Override
@@ -415,8 +415,9 @@ class ChatJdbc implements ConversasRepositorio {
         eventos.registrar(Evento.novo(ALTERADA, conversa, afetado));
     }
 
-    List<Mensagem> mensagens(String sql, Object... parametros) {
-        return jdbc.query(sql, (RowMapper<Mensagem>) ChatJdbc::mensagem, parametros);
+    private List<Mensagem> mensagemPorId(UUID ator, UUID id) {
+        return consultas.query(MENSAGENS + " where m.id = :id",
+                Map.of("ator", ator, "id", id), ChatJdbc::mensagem);
     }
 
     List<Mensagem> anexar(List<Mensagem> mensagens) {

@@ -24,9 +24,9 @@ import dev.pedrocaldas.receitopedia.apresentacao.ClienteReceitopedia;
 
 @SpringBootTest(classes = BackendAplicacao.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "spring.datasource.url=jdbc:h2:mem:social;MODE=PostgreSQL",
-                "spring.datasource.username=sa",
-                "spring.datasource.password="
+                "spring.datasource.url=${SOCIAL_TEST_DB_URL:jdbc:h2:mem:social;MODE=PostgreSQL}",
+                "spring.datasource.username=${SOCIAL_TEST_DB_USER:sa}",
+                "spring.datasource.password=${SOCIAL_TEST_DB_PASSWORD:}"
         })
 class SocialHttpTest {
     private static final String SOCIAL = "/backend/social";
@@ -117,6 +117,12 @@ class SocialHttpTest {
                 Map.of("destinatarios", List.of(amiga.id))).getBody().get(0).path("erro").isTextual()).isTrue();
         seguir(amiga, autor);
         assertThat(autor.cliente.ler(dm).getBody()).hasSize(2);
+
+        String bloqueio = "/backend/chat/bloqueios/" + autor.id;
+        assertThat(amiga.cliente.escrever(bloqueio, PUT, null).getStatusCode()).isEqualTo(NO_CONTENT);
+        assertThat(autor.cliente.escrever(rota + "/compartilhamentos", POST,
+                Map.of("destinatarios", List.of(amiga.id))).getBody().get(0).path("erro").asText())
+                .contains("bloqueado");
     }
 
     @Test
@@ -140,6 +146,15 @@ class SocialHttpTest {
         assertThat(destinataria.cliente.ler(rota + "?antes=2").getBody()).hasSize(1);
         assertThat(autor.cliente.ler(rota).getBody()).isEmpty();
         assertThat(visitante.cliente.ler(rota).getStatusCode()).isEqualTo(NOT_FOUND);
+
+        assertThat(autor.cliente.escrever(RECEITAS + "/" + segunda, PUT, Map.of(
+                "titulo", "Pão caseiro", "ingredientes", List.of("Farinha"), "etapas", List.of("Assar"),
+                "versao", autor.cliente.ler(RECEITAS + "/" + segunda).getBody().path("versao").asLong(), "privada", true))
+                .getStatusCode()).isEqualTo(OK);
+        var oculta = destinataria.cliente.ler(rota).getBody().get(0).path("compartilhamento");
+        assertThat(oculta.path("titulo").isNull()).isTrue();
+        assertThat(oculta.path("receitaId").isNull()).isTrue();
+        assertThat(destinataria.cliente.ler(RECEITAS + "/" + segunda).getStatusCode()).isEqualTo(NOT_FOUND);
         String remover = SOCIAL + "/compartilhamentos/" + recebidas.get(0).path("id").asText() + "/REMOVER";
         assertThat(destinataria.cliente.escrever(remover, PUT, null).getStatusCode()).isEqualTo(NO_CONTENT);
         assertThat(destinataria.cliente.ler(rota).getBody()).hasSize(1);

@@ -33,6 +33,9 @@ public class UsuarioJpa {
     @Column(nullable = false, length = 5)
     private Papel papel;
 
+    @Column(nullable = false, updatable = false)
+    private boolean perfilPrivado;
+
     protected UsuarioJpa() {
     }
 
