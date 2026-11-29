@@ -66,9 +66,9 @@ class SocialHttpTest {
         detalhe = RECEITAS + "/" + receita;
         rota = SOCIAL + "/receitas/" + receita;
 
-        var envio = autor.cliente.escrever(rota + "/compartilhamentos", POST,
-                Map.of("destinatarios", List.of(amiga.id, outra.id, seguidor.id, autor.id, UUID.randomUUID()),
-                        "mensagem", "Vamos cozinhar?"));
+        var dadosEnvio = Map.of("id", UUID.randomUUID(), "destinatarios",
+                List.of(amiga.id, outra.id, seguidor.id, autor.id, UUID.randomUUID()), "mensagem", "Vamos cozinhar?");
+        var envio = autor.cliente.escrever(rota + "/compartilhamentos", POST, dadosEnvio);
         assertThat(envio.getStatusCode()).isEqualTo(OK);
         assertThat(envio.getBody()).hasSize(5);
         assertThat(envio.getBody().get(0).path("erro").isNull()).isTrue();
@@ -76,6 +76,8 @@ class SocialHttpTest {
         for (int i = 2; i < 5; i++) {
             assertThat(envio.getBody().get(i).path("erro").isTextual()).isTrue();
         }
+        assertThat(autor.cliente.escrever(rota + "/compartilhamentos", POST, dadosEnvio).getBody())
+                .isEqualTo(envio.getBody());
         var duplicado = autor.cliente.escrever(rota + "/compartilhamentos", POST, Map.of("destinatarios", List.of(amiga.id)));
         assertThat(duplicado.getBody().get(0).path("erro").asText()).contains("já foi compartilhada");
         assertThat(amiga.cliente.ler(detalhe).getStatusCode()).isEqualTo(OK);
@@ -88,7 +90,10 @@ class SocialHttpTest {
         String id = enviado.path("id").asText();
         assertThat(enviado.path("compartilhamento").path("receitaId").asText()).isEqualTo(receita);
         assertThat(enviado.path("texto").asText()).isEqualTo("Vamos cozinhar?");
+        assertThat(autor.cliente.ler(dm).getBody()).hasSize(1);
         assertThat(amiga.cliente.ler(dm).getBody()).isEmpty();
+        assertThat(jdbc.queryForObject("select count(*) from evento_outbox where tipo = ? and referencia = ?",
+                Integer.class, DadosChat.ENVIADA, UUID.fromString(id))).isEqualTo(1);
         var evento = jdbc.queryForObject("""
                 select id, tipo, agregado, referencia from evento_outbox where tipo = ? and referencia = ?
                 """, (rs, i) -> new Evento(rs.getObject(1, UUID.class), rs.getString(2),
@@ -121,6 +126,9 @@ class SocialHttpTest {
         assertThat(historico.get(0).path("compartilhamento").isNull()).isTrue();
         assertThat(amiga.cliente.escrever(operacao + "/VER", PUT, null).getStatusCode()).isEqualTo(NOT_FOUND);
         assertThat(amiga.cliente.ler(detalhe).getStatusCode()).isEqualTo(OK);
+        assertThat(autor.cliente.escrever(rota + "/compartilhamentos", POST, dadosEnvio).getBody())
+                .isEqualTo(envio.getBody());
+        assertThat(autor.cliente.ler(dm).getBody()).hasSize(1);
 
         assertThat(autor.cliente.escrever(rota + "/compartilhamentos", POST, Map.of("destinatarios", List.of(amiga.id)))
                 .getBody().get(0).path("erro").isNull()).isTrue();

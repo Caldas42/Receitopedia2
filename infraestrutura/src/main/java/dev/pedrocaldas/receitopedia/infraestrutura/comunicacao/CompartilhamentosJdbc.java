@@ -1,5 +1,6 @@
 package dev.pedrocaldas.receitopedia.infraestrutura.comunicacao;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
@@ -40,7 +41,7 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
 
 
     @Override
-    public List<Resultado> enviar(UUID receita, UUID ator, List<UUID> destinatarios, String mensagem) {
+    public List<Resultado> enviar(UUID receita, UUID ator, UUID envio, List<UUID> destinatarios, String mensagem) {
         if (destinatarios == null || destinatarios.isEmpty()) {
             throw new IllegalArgumentException("Selecione pelo menos um amigo.");
         }
@@ -49,8 +50,10 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
             throw new IllegalArgumentException("A mensagem deve ter até 200 caracteres.");
         }
         validarReceita(receita, ator, false);
+        // Um UUID de envio mantém a mesma mensagem para cada destinatário nas retentativas.
+        UUID tentativa = envio == null ? UUID.randomUUID() : envio;
         return destinatarios.stream().distinct().map(alvo ->
-                transacoes.execute(status -> enviarPara(receita, ator, alvo, texto))).toList();
+                transacoes.execute(status -> enviarPara(receita, ator, alvo, tentativa, texto))).toList();
     }
 
     private void validarReceita(UUID receita, UUID ator, boolean travar) {
@@ -60,7 +63,7 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
         }
     }
 
-    private Resultado enviarPara(UUID receita, UUID ator, UUID alvo, String texto) {
+    private Resultado enviarPara(UUID receita, UUID ator, UUID alvo, UUID envio, String texto) {
         if (alvo == null || ator.equals(alvo)) {
             return new Resultado(alvo, "Selecione outro usuário.");
         }
@@ -88,13 +91,19 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
                 """, Boolean.class, ator, alvo, alvo, ator))) {
             return new Resultado(alvo, "O envio está bloqueado nesta conversa.");
         }
+        UUID id = UUID.nameUUIDFromBytes((ator + "/" + envio + "/" + alvo).getBytes(StandardCharsets.UTF_8));
+        var anterior = jdbc.queryForList("""
+                select receita_id from receita_compartilhada where mensagem_id = ? and remetente = ? and destinatario = ?
+                """, UUID.class, id, ator, alvo);
+        if (!anterior.isEmpty()) {
+            return new Resultado(alvo, receita.equals(anterior.get(0)) ? null : "Identificador de envio já utilizado.");
+        }
         if (Boolean.TRUE.equals(jdbc.queryForObject("""
                 select exists (select 1 from receita_compartilhada s join chat_mensagem m on m.id = s.mensagem_id
                     where s.receita_id = ? and s.remetente = ? and s.destinatario = ? and not m.apagada)
                 """, Boolean.class, receita, ator, alvo))) {
             return new Resultado(alvo, "A receita já foi compartilhada com este amigo.");
         }
-        UUID id = UUID.randomUUID();
         chat.enviarReceita(ator, conversa, id, texto);
         jdbc.update("""
                 insert into receita_compartilhada (mensagem_id, receita_id, remetente, destinatario)

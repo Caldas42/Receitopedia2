@@ -38,9 +38,9 @@ const raiz = '/backend/social';
 export class SocialApi {
   private readonly http = inject(HttpClient);
 
-  compartilhar(id: string, destinatarios: string[], mensagem: string) {
+  compartilhar(id: string, destinatarios: string[], mensagem: string, envio: string) {
     return firstValueFrom(this.http.post<{ destinatario: string; erro: string | null }[]>(
-      this.receita(id) + '/compartilhamentos', { destinatarios, mensagem }));
+      this.receita(id) + '/compartilhamentos', { destinatarios, mensagem, id: envio }));
   }
 
   marcarCompartilhamentoVisto(id: string) {

@@ -33,12 +33,12 @@ class SocialControlador {
         this.avaliacoes = avaliacoes;
     }
 
-    record Envio(List<UUID> destinatarios, String mensagem) {}
+    record Envio(List<UUID> destinatarios, String mensagem, UUID id) {}
 
     @PostMapping("/receitas/{receita}/compartilhamentos")
     List<Compartilhamentos.Resultado> enviar(@AuthenticationPrincipal UsuarioPrincipal ator,
             @PathVariable UUID receita, @RequestBody Envio envio) {
-        return compartilhamentos.enviar(receita, ator.id(), envio.destinatarios(), envio.mensagem());
+        return compartilhamentos.enviar(receita, ator.id(), envio.id(), envio.destinatarios(), envio.mensagem());
     }
 
     @PutMapping("/compartilhamentos/{id}/VER")

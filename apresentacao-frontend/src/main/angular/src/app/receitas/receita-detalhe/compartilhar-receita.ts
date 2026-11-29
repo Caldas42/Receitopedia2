@@ -40,10 +40,12 @@ export class CompartilharReceita {
   protected readonly confirmacao = signal('');
   protected selecionados: Pessoa[] = [];
   protected mensagem = '';
+  private tentativa?: { id: string; texto: string };
 
   protected abrir(dialog: HTMLDialogElement) {
     this.selecionados = [];
     this.mensagem = '';
+    this.tentativa = undefined;
     this.erro.set('');
     this.confirmacao.set('');
     this.aberto.set(true);
@@ -57,7 +59,11 @@ export class CompartilharReceita {
     this.erro.set('');
     const selecionados = this.selecionados;
     try {
-      const resultados = await this.api.compartilhar(this.receita(), selecionados.map(p => p.id), this.mensagem);
+      const texto = this.mensagem.trim();
+      if (this.tentativa?.texto !== texto) {
+        this.tentativa = { id: crypto.randomUUID(), texto };
+      }
+      const resultados = await this.api.compartilhar(this.receita(), selecionados.map(p => p.id), texto, this.tentativa.id);
       const falhas = resultados.filter(resultado => resultado.erro);
       const total = resultados.length - falhas.length;
       if (total) {
