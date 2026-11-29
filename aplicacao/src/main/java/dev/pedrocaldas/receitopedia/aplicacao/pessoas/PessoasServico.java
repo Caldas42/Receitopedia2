@@ -32,7 +32,7 @@ public class PessoasServico {
     public List<PessoasRepositorio.IdentidadePerfil> buscarPerfis(String busca) {
         String termo = busca.strip();
         validarBusca(termo, "");
-        return termo.isEmpty() ? List.of() : repositorio.buscarPerfis(trechoLiteral(termo), 8);
+        return termo.isEmpty() ? List.of() : repositorio.buscarPerfis(TextosReceitas.normalizar(termo), trechoLiteral(termo), 8);
     }
 
     public void alterarPrivacidade(UUID dono, boolean privado) {

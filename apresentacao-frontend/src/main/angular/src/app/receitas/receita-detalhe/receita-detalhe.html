@@ -46,15 +46,17 @@
     }
     @if (receitaAtual.dono; as dono) {
       <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
-        <span class="text-secondary">Por {{ dono.nomeUsuario }}</span>
-        @if (autorSeguido() && seguindo() !== null) {
-          <button type="button" class="btn btn-sm botao-seguimento" [class.btn-primary]="!seguindo()"
-                  [class.btn-outline-secondary]="seguindo()" [disabled]="alterandoSeguimento()"
-                  [attr.aria-label]="(seguindo() ? 'Deixar de seguir ' : 'Seguir ') + dono.nomeUsuario"
+        <span class="text-secondary">Por <a [routerLink]="['/perfis', dono.id]">{{ dono.nomeUsuario }}</a></span>
+        @if (autorSeguido() && seguimento()) {
+          <button type="button" class="btn btn-sm botao-seguimento" [class.btn-primary]="!seguindo() && !seguimento()?.solicitado"
+                  [class.btn-outline-secondary]="seguindo() || seguimento()?.solicitado === true" [disabled]="alterandoSeguimento()"
+                  [attr.aria-label]="(seguimento()?.solicitado ? 'Solicitação enviada. Cancelar solicitação para ' : seguindo() ? 'Deixar de seguir ' : 'Seguir ') + dono.nomeUsuario"
                   (click)="alternarSeguimento()">
             @if (seguindo()) {
               <span class="rotulo-seguindo">Seguindo</span>
               <span class="rotulo-deixar" aria-hidden="true">Deixar de seguir</span>
+            } @else if (seguimento()?.solicitado) {
+              Solicitação enviada
             } @else {
               Seguir +
             }

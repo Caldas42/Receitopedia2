@@ -18,6 +18,19 @@
     </div>
   </form>
 
+  @if (perfis().length) {
+    <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Perfis encontrados">
+      @for (perfil of perfis(); track perfil.id) {
+        <a class="btn btn-outline-secondary" [routerLink]="['/perfis', perfil.id]">
+          {{ perfil.nomeUsuario }}
+          @if (perfil.perfilPrivado) {
+            <i class="bi bi-lock-fill" role="img" aria-label="Perfil privado"></i>
+          }
+        </a>
+      }
+    </nav>
+  }
+
   @if (carregando()) {
     <p role="status">Carregando receitas…</p>
   } @else if (falha()) {
@@ -36,31 +49,7 @@
       }
     </div>
   } @else {
-    <ul class="grade-receitas list-unstyled">
-      @for (receita of receitas(); track receita.id) {
-        <li class="superficie cartao-receita">
-          @if (receita.fotoPrincipalId; as idFoto) {
-            <img class="foto-listagem" [src]="caminhoFoto(receita.id, idFoto)"
-                 [alt]="receita.titulo || 'Foto principal da receita'" loading="lazy" />
-          } @else {
-            <div class="foto-listagem foto-placeholder" role="img" aria-label="Receita sem foto">
-              <i class="bi bi-image" aria-hidden="true"></i>
-            </div>
-          }
-          <h2><a [routerLink]="['/receitas', receita.id]">{{ receita.titulo }}</a></h2>
-          @if (receita.autor; as autor) {
-            <p class="text-secondary mb-2">Por {{ autor }}</p>
-          }
-          @if (formatarTempo(receita.tempoMinutos); as tempo) {
-            <p class="tempo-receita">Tempo de preparo: {{ tempo }}</p>
-          }
-          <app-tags-receita [categorias]="receita.categorias" [destino]="destino" />
-          @if (receita.descricao) {
-            <p>{{ receita.descricao }}</p>
-          }
-        </li>
-      }
-    </ul>
+    <app-receita-cartoes [receitas]="receitas()" [destino]="destino" />
   }
 
   @if (!carregando() && !falha() && (pagina() > 0 || temProxima())) {

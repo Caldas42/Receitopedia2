@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
-import { PessoasApi } from '../../pessoas/pessoas-api';
+import { EstadoSeguimento, PessoasApi } from '../../pessoas/pessoas-api';
 import { SessaoApi } from '../../contas/sessao-api';
 import { caminhoFoto, formatarTempo, mensagemDeErro, Receita, ReceitaApi } from '../receita-api';
 
@@ -40,7 +40,8 @@ export class ReceitaDetalhe implements OnInit {
   protected readonly falhaCompartilhamento = signal('');
   protected readonly conflito = signal(false);
   protected readonly fotoAmpliada = signal<number | null>(null);
-  protected readonly seguindo = signal<boolean | null>(null);
+  protected readonly seguimento = signal<EstadoSeguimento | null>(null);
+  protected readonly seguindo = computed(() => this.seguimento()?.seguindo === true);
   protected readonly alterandoSeguimento = signal(false);
   protected readonly falhaSeguimento = signal('');
   protected readonly autorSeguido = computed(() => {
@@ -52,16 +53,16 @@ export class ReceitaDetalhe implements OnInit {
   constructor() {
     effect((limpar) => {
       const autor = this.autorSeguido();
-      this.seguindo.set(null);
+      this.seguimento.set(null);
       this.falhaSeguimento.set('');
       if (!autor) {
         return;
       }
       let ativa = true;
       limpar(() => { ativa = false; });
-      this.pessoas.segue(autor).then(({ seguindo }) => {
+      this.pessoas.segue(autor).then((estado) => {
         if (ativa) {
-          this.seguindo.set(seguindo);
+          this.seguimento.set(estado);
         }
       }).catch(() => {
         if (ativa) {
@@ -106,17 +107,19 @@ export class ReceitaDetalhe implements OnInit {
 
   protected async alternarSeguimento() {
     const autor = this.autorSeguido();
-    const anterior = this.seguindo();
+    const anterior = this.seguimento();
     if (!autor || anterior === null || this.alterandoSeguimento()) {
       return;
     }
     this.falhaSeguimento.set('');
     this.alterandoSeguimento.set(true);
-    this.seguindo.set(!anterior);
     try {
-      await this.pessoas.alterar(autor, !anterior);
+      await this.pessoas.alterar(autor, !anterior.seguindo && !anterior.solicitado);
+      this.seguimento.set(await this.pessoas.segue(autor));
+      if (anterior.seguindo) {
+        this.carregar();
+      }
     } catch (erro) {
-      this.seguindo.set(anterior);
       this.falhaSeguimento.set(mensagemDeErro(erro as HttpErrorResponse, 'Não foi possível atualizar o seguimento.'));
     } finally {
       this.alterandoSeguimento.set(false);

@@ -9,6 +9,7 @@ import { ContaFormulario } from './contas/conta-formulario';
 
 import { CategoriasAdmin } from './receitas/categorias/categorias-admin';
 
+import { PerfilPagina } from './pessoas/perfil-pagina';
 import { PessoasPagina } from './pessoas/pessoas-pagina';
 import { ChatPagina } from './comunicacao/chat-pagina';
 
@@ -17,6 +18,7 @@ export const routes: Routes = [
   { path: 'entrar', component: ContaFormulario, title: 'Entrar | Receitopédia' },
   { path: 'cadastro', component: ContaFormulario, data: { cadastro: true }, title: 'Cadastro | Receitopédia' },
   { path: 'pessoas', component: PessoasPagina, canActivate: [exigeSessao], title: 'Pessoas | Receitopédia' },
+  { path: 'perfis/:id', component: PerfilPagina, title: 'Perfil | Receitopédia' },
   { path: 'mensagens', component: ChatPagina, canActivate: [exigeSessao], title: 'Mensagens | Receitopédia' },
   { path: 'categorias', component: CategoriasAdmin, canActivate: [exigeAdmin], title: 'Categorias | Receitopédia' },
   { path: 'ranking', component: RankingReceitas, title: 'Ranking | Receitopédia' },

@@ -1,0 +1,56 @@
+@if (carregando()) {
+  <p role="status">Carregando perfil…</p>
+} @else if (perfil(); as pessoa) {
+  <section aria-labelledby="titulo-perfil">
+    <div class="cabecalho-pagina">
+      <h1 id="titulo-perfil">
+        @if (pessoa.perfilPrivado) {
+          <i class="bi bi-lock-fill" role="img" aria-label="Perfil privado"></i>
+        }
+        Receitas de {{ pessoa.nomeUsuario }}
+      </h1>
+      @if (usuario(); as conta) {
+        @if (conta.id !== pessoa.id) {
+          <button type="button" class="btn" [class.btn-primary]="!pessoa.seguimento.seguindo && !pessoa.seguimento.solicitado"
+                  [class.btn-outline-secondary]="pessoa.seguimento.seguindo || pessoa.seguimento.solicitado"
+                  [disabled]="alterando()" [attr.title]="pessoa.seguimento.solicitado ? 'Cancelar solicitação' : null"
+                  (click)="alternarSeguimento(pessoa)"
+                  [attr.aria-label]="pessoa.seguimento.solicitado ? 'Solicitação enviada. Cancelar solicitação' : null">
+            {{ pessoa.seguimento.seguindo ? 'Deixar de seguir' : pessoa.seguimento.solicitado ? 'Solicitação enviada' : 'Seguir' }}
+          </button>
+        }
+      } @else {
+        <a class="btn btn-primary" routerLink="/entrar">Seguir</a>
+      }
+    </div>
+    @if (falhaSeguimento()) {
+      <p class="alert alert-danger" role="alert">{{ falhaSeguimento() }}</p>
+    }
+    @if (!pessoa.visivel) {
+      <div class="superficie estado-vazio">
+        <i class="bi bi-lock-fill" aria-hidden="true"></i>
+        <h2>Perfil privado</h2>
+        <p>As receitas deste perfil ficam disponíveis para seguidores aprovados.</p>
+      </div>
+    } @else if (receitas().length) {
+      <app-receita-cartoes [receitas]="receitas()" />
+    } @else {
+      <p class="superficie">Nenhuma receita nesta página.</p>
+    }
+    @if (pessoa.visivel && (pagina() > 0 || temProxima())) {
+      <nav class="d-flex justify-content-center align-items-center flex-wrap gap-2 mt-4" aria-label="Páginas de receitas">
+        @if (pagina() > 0) {
+          <a class="btn btn-outline-secondary" [routerLink]="['/perfis', pessoa.id]"
+             [queryParams]="{ pagina: pagina() - 1 || null }">Anterior</a>
+        }
+        <span>Página {{ pagina() + 1 }}</span>
+        @if (temProxima()) {
+          <a class="btn btn-outline-secondary" [routerLink]="['/perfis', pessoa.id]"
+             [queryParams]="{ pagina: pagina() + 1 }">Próxima</a>
+        }
+      </nav>
+    }
+  </section>
+} @else if (falha()) {
+  <p class="alert alert-danger" role="alert">{{ falha() }}</p>
+}

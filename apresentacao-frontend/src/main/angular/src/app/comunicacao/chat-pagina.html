@@ -44,7 +44,13 @@
   <section class="superficie chat-painel" aria-label="Chat" (keydown.escape)="fecharBusca($event)">
     @if (conversa(); as atual) {
       <header class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
-        <h2>{{ atual.nome }}</h2>
+        <h2>
+          @if (atual.tipo === 'DM' && atual.outroId) {
+            <a [routerLink]="['/perfis', atual.outroId]">{{ atual.nome }}</a>
+          } @else {
+            {{ atual.nome }}
+          }
+        </h2>
         <div class="acoes">
           @if (atual.tipo === 'DM') {
             <button type="button" class="btn btn-sm btn-outline-secondary" (click)="alternarReceitas()"
@@ -85,7 +91,7 @@
           <ul class="list-unstyled mb-2 membros">
             @for (membro of detalhes.membros; track membro.id) {
               <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                <span>{{ membro.nome }} {{ membro.admin ? '(admin)' : '' }}</span>
+                <span><a [routerLink]="['/perfis', membro.id]">{{ membro.nome }}</a> {{ membro.admin ? '(admin)' : '' }}</span>
                 @if (admin() && membro.id !== usuario()?.id) {
                   @if (!membro.admin) {
                     <button class="btn btn-sm btn-outline-secondary" type="button" [disabled]="ocupado()"

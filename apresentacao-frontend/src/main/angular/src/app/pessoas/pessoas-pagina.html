@@ -4,6 +4,39 @@
 @if (erro()) {
   <p class="alert alert-danger" role="alert">{{ erro() }}</p>
 }
+@if (usuario()?.perfilPrivado || pedidos().length || erroPedidos()) {
+  <section class="superficie mb-4" aria-labelledby="titulo-pedidos">
+    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+      <h2 id="titulo-pedidos">Solicitações para seguir</h2>
+      <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="carregandoPedidos() || respondendo()"
+              (click)="carregarPedidos()">Atualizar</button>
+    </div>
+    @if (erroPedidos()) {
+      <p role="alert" class="text-danger">{{ erroPedidos() }}</p>
+    } @else if (carregandoPedidos()) {
+      <p role="status">Carregando solicitações…</p>
+    } @else if (!pedidos().length) {
+      <p class="mb-0">Nenhuma solicitação pendente.</p>
+    }
+    @if (pedidos().length) {
+      <ul class="list-group list-group-flush">
+        @for (pedido of pedidos(); track pedido.id) {
+          <li class="list-group-item d-flex flex-wrap align-items-center gap-2 bg-transparent">
+            <a class="me-auto" [routerLink]="['/perfis', pedido.id]">{{ pedido.nomeUsuario }}</a>
+            <button type="button" class="btn btn-sm btn-primary" [disabled]="respondendo() || carregandoPedidos()"
+                    (click)="responder(pedido.id, true)">Aceitar</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="respondendo() || carregandoPedidos()"
+                    (click)="responder(pedido.id, false)">Recusar</button>
+          </li>
+        }
+      </ul>
+    }
+    @if (cursorPedidos(); as cursor) {
+      <button type="button" class="btn btn-sm btn-outline-secondary mt-2" [disabled]="carregandoPedidos() || respondendo()"
+              (click)="carregarPedidos(cursor)">Carregar mais solicitações</button>
+    }
+  </section>
+}
 <div class="listas-pessoas">
   @for (aba of abas; track aba.tipo) {
     @let lista = listas()[aba.tipo];
@@ -13,12 +46,18 @@
         <ul class="list-group list-group-flush">
           @for (pessoa of lista.pessoas; track pessoa.id) {
             <li class="list-group-item d-flex align-items-center justify-content-between gap-2 px-0 bg-transparent">
-              <strong class="text-break">{{ pessoa.nomeUsuario }}</strong>
-              <button type="button" class="btn btn-sm" [class.btn-primary]="aba.tipo === 'TODOS'"
-                      [class.btn-outline-secondary]="aba.tipo === 'SEGUINDO'" [disabled]="!!alterando()"
-                      [attr.aria-label]="(aba.tipo === 'TODOS' ? 'Seguir ' : 'Deixar de seguir ') + pessoa.nomeUsuario"
+              <a class="text-break" [routerLink]="['/perfis', pessoa.id]">
+                {{ pessoa.nomeUsuario }}
+                @if (pessoa.perfilPrivado) {
+                  <i class="bi bi-lock-fill" role="img" aria-label="Perfil privado"></i>
+                }
+              </a>
+              <button type="button" class="btn btn-sm" [class.btn-primary]="aba.tipo === 'TODOS' && !pessoa.solicitado"
+                      [class.btn-outline-secondary]="aba.tipo === 'SEGUINDO' || pessoa.solicitado" [disabled]="!!alterando()"
+                      [attr.title]="pessoa.solicitado ? 'Cancelar solicitação' : null"
+                      [attr.aria-label]="(pessoa.solicitado ? 'Solicitação enviada. Cancelar solicitação para ' : aba.tipo === 'TODOS' ? 'Seguir ' : 'Deixar de seguir ') + pessoa.nomeUsuario"
                       (click)="alterar(aba.tipo, pessoa)">
-                {{ aba.tipo === 'TODOS' ? 'Seguir' : 'Deixar de seguir' }}
+                {{ pessoa.solicitado ? 'Solicitação enviada' : aba.tipo === 'TODOS' ? 'Seguir' : 'Deixar de seguir' }}
               </button>
             </li>
           }

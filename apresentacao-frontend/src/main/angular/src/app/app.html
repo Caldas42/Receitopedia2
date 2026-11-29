@@ -23,6 +23,12 @@
       <details class="menu-conta">
         <summary>{{ usuario.nomeUsuario }}</summary>
         <div class="menu-conta-opcoes">
+          <a class="btn btn-outline-secondary" [routerLink]="['/perfis', usuario.id]">Meu perfil</a>
+          <button class="btn btn-outline-secondary" type="button" [disabled]="alterandoPrivacidade()"
+                  (click)="alternarPrivacidade(!usuario.perfilPrivado)">
+            <i [class]="usuario.perfilPrivado ? 'bi bi-lock' : 'bi bi-unlock'" aria-hidden="true"></i>
+            {{ usuario.perfilPrivado ? 'Desativar perfil privado' : 'Ativar perfil privado' }}
+          </button>
           <button class="btn btn-outline-secondary" type="button" (click)="sair()">Sair da conta</button>
         </div>
       </details>
@@ -37,6 +43,9 @@
 <main class="container conteudo">
   @if (falhaAoSair()) {
     <p class="alert alert-danger" role="alert">Não foi possível sair da conta. Tente novamente.</p>
+  }
+  @if (falhaPrivacidade()) {
+    <p class="alert alert-danger" role="alert">Não foi possível alterar a privacidade do perfil.</p>
   }
   <router-outlet />
 </main>

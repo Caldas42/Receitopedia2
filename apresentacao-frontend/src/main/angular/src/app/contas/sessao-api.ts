@@ -6,6 +6,7 @@ export interface UsuarioSessao {
   id: string;
   nomeUsuario: string;
   papel: 'USER' | 'ADMIN';
+  perfilPrivado: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -28,6 +29,13 @@ export class SessaoApi {
   entrar(email: string, senha: string) {
     const dados = new HttpParams().set('email', email).set('senha', senha);
     return this.http.post<void>('/backend/login', dados).pipe(switchMap(() => this.consultar()));
+  }
+
+  alterarPrivacidade(privado: boolean) {
+    const id = this.usuario()?.id;
+    return this.http.put<void>('/backend/pessoas/privacidade', { privado }).pipe(
+      tap(() => this.estado.update(usuario => usuario && usuario.id === id ? { ...usuario, perfilPrivado: privado } : usuario)),
+    );
   }
 
   sair() {

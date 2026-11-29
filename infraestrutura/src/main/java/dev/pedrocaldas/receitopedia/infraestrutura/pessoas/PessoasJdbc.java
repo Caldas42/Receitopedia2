@@ -60,12 +60,12 @@ class PessoasJdbc implements PessoasRepositorio {
     }
 
     @Override
-    public List<IdentidadePerfil> buscarPerfis(String trecho, int limite) {
+    public List<IdentidadePerfil> buscarPerfis(String nomeExato, String trecho, int limite) {
         return jdbc.query("""
                 select id, nome_usuario, perfil_privado from usuario where nome_chave like ? escape '!'
-                order by nome_chave limit ?
+                order by case when nome_chave = ? then 0 else 1 end, nome_chave limit ?
                 """, (rs, linha) -> new IdentidadePerfil(rs.getObject(1, UUID.class), rs.getString(2), rs.getBoolean(3)),
-                trecho, limite);
+                trecho, nomeExato, limite);
     }
 
     @Override

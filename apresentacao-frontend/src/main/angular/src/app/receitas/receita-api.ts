@@ -30,6 +30,7 @@ export interface ReceitaResumo {
   tempoMinutos: number | null;
   fotoPrincipalId: string | null;
   autor: string | null;
+  privada: boolean;
   categorias: Categoria[];
 }
 
@@ -59,6 +60,14 @@ export class ReceitaApi {
 
   listar(minhas: boolean, busca: string, pagina: number) {
     const caminho = minhas ? this.url + '/minhas' : this.url;
+    return this.listarPaginado(caminho, busca, pagina);
+  }
+
+  listarPerfil(id: string, pagina: number) {
+    return this.listarPaginado(this.url + '/perfil/' + encodeURIComponent(id), '', pagina);
+  }
+
+  private listarPaginado(caminho: string, busca: string, pagina: number) {
     return this.http.get<ReceitaResumo[]>(caminho, { params: { busca, pagina }, observe: 'response' }).pipe(
       map((resposta) => ({
         receitas: resposta.body ?? [],

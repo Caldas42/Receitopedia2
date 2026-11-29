@@ -8,7 +8,7 @@ public interface PessoasRepositorio {
 
     Perfil perfil(UUID visitante, UUID dono);
 
-    List<IdentidadePerfil> buscarPerfis(String trecho, int limite);
+    List<IdentidadePerfil> buscarPerfis(String nomeExato, String trecho, int limite);
 
     void alterarPrivacidade(UUID dono, boolean privado);
 

@@ -1,0 +1,30 @@
+<ul class="grade-receitas list-unstyled">
+  @for (receita of receitas(); track receita.id) {
+    <li class="superficie cartao-receita">
+      @if (receita.fotoPrincipalId; as idFoto) {
+        <img class="foto-listagem" [src]="caminhoFoto(receita.id, idFoto)"
+             [alt]="receita.titulo || 'Foto principal da receita'" loading="lazy" />
+      } @else {
+        <div class="foto-listagem foto-placeholder" role="img" aria-label="Receita sem foto">
+          <i class="bi bi-image" aria-hidden="true"></i>
+        </div>
+      }
+      <h2>
+        @if (receita.privada) {
+          <i class="bi bi-lock-fill" role="img" aria-label="Receita privada"></i>
+        }
+        <a [routerLink]="['/receitas', receita.id]">{{ receita.titulo }}</a>
+      </h2>
+      @if (receita.autor; as autor) {
+        <p class="text-secondary mb-2">Por {{ autor }}</p>
+      }
+      @if (formatarTempo(receita.tempoMinutos); as tempo) {
+        <p class="tempo-receita">Tempo de preparo: {{ tempo }}</p>
+      }
+      <app-tags-receita [categorias]="receita.categorias" [destino]="destino()" />
+      @if (receita.descricao) {
+        <p>{{ receita.descricao }}</p>
+      }
+    </li>
+  }
+</ul>

@@ -1,5 +1,6 @@
 package dev.pedrocaldas.receitopedia.apresentacao.receitas;
 
+import static dev.pedrocaldas.receitopedia.apresentacao.ClienteReceitopedia.SENHA_TESTE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.POST;
@@ -66,9 +67,13 @@ public class PerfisPassos {
 
     @Então("a visitante pode encontrar o nome mas continua sem acesso ao perfil, à receita e à DM")
     public void continuaBloqueado() {
+        var parecido = new ClienteReceitopedia(porta);
+        assertThat(parecido.cadastrar(donaId + "@example.com", "A" + donaNome, SENHA_TESTE).getStatusCode())
+                .isEqualTo(CREATED);
         var encontrados = visitante.ler(PESSOAS + "/perfis?busca={nome}", donaNome).getBody();
-        assertThat(encontrados).anyMatch(perfil -> perfil.path("id").asText().equals(donaId)
-                && perfil.path("perfilPrivado").asBoolean());
+        assertThat(encontrados).hasSize(2);
+        assertThat(encontrados.get(0).path("id").asText()).isEqualTo(donaId);
+        assertThat(encontrados.get(0).path("perfilPrivado").asBoolean()).isTrue();
         assertThat(visitante.ler(PESSOAS + "/perfis/" + donaId).getBody().path("visivel").asBoolean()).isFalse();
         assertThat(visitante.ler(RECEITAS + "/perfil/" + donaId).getBody()).isEmpty();
         assertThat(visitante.ler(RECEITAS + "?busca={nome}", donaNome).getBody()).isEmpty();
