@@ -8,18 +8,13 @@
   </label>
   @if (erro()) { <p class="text-danger" role="alert">{{ erro() }}</p> }
   @if (usuario()) {
-    <form (ngSubmit)="salvar()" class="mb-3">
+    <form (ngSubmit)="publicar()" class="mb-3">
       <label class="form-label d-block">
-        {{ editando ? 'Editar comentário' : alvo ? 'Responder a ' + alvo.autor : 'Escrever comentário' }}
+        Escrever comentário
         <textarea class="form-control" rows="3" maxlength="500" name="texto" [(ngModel)]="texto" required
                   [disabled]="ocupado()"></textarea>
       </label>
-      <button class="btn btn-primary" type="submit" [disabled]="ocupado() || !texto.trim()">
-        {{ editando ? 'Salvar' : alvo ? 'Enviar resposta' : 'Publicar comentário' }}
-      </button>
-      @if (alvo) {
-        <button class="btn btn-link" type="button" [disabled]="ocupado()" (click)="limpar()">Cancelar</button>
-      }
+      <button class="btn btn-primary" type="submit" [disabled]="ocupado() || !texto.trim()">Publicar comentário</button>
     </form>
   }
   @if (carregando()) {
@@ -32,6 +27,11 @@
     @for (resposta of topico.respostas; track resposta.id) {
       <div class="ms-4 ps-3 border-start">
         <ng-container *ngTemplateOutlet="item; context: { $implicit: resposta }" />
+      </div>
+    }
+    @if (rascunho('responder', topico.comentario.id); as resposta) {
+      <div class="ms-4 ps-3 border-start pb-3">
+        <ng-container *ngTemplateOutlet="formularioInline; context: { $implicit: resposta, autor: topico.comentario.autor }" />
       </div>
     }
   }
@@ -54,7 +54,11 @@
         <span [title]="(comentario.editadoEm | date:'dd/MM/yyyy HH:mm') ?? ''"> · editado</span>
       }
     </div>
-    <p class="my-1 text-break" style="white-space: pre-wrap">{{ comentario.texto }}</p>
+    @if (rascunho('editar', comentario.id); as edicao) {
+      <ng-container *ngTemplateOutlet="formularioInline; context: { $implicit: edicao }" />
+    } @else {
+      <p class="my-1 text-break" style="white-space: pre-wrap">{{ comentario.texto }}</p>
+    }
     <div class="d-flex flex-wrap align-items-center gap-2">
       @if (usuario()) {
         <button class="btn btn-sm btn-link text-body text-decoration-none d-inline-flex align-items-center gap-1"
@@ -71,14 +75,35 @@
         </span>
       }
       @if (usuario() && !comentario.pai) {
-        <button class="btn btn-sm btn-link" type="button" [disabled]="ocupado()" (click)="preparar(comentario, false)">Responder</button>
+        <button #responder class="btn btn-sm btn-link" type="button" [disabled]="ocupado() || inline !== null"
+                (click)="preparar(comentario, 'responder', responder)">Responder</button>
       }
       @if (usuario()?.id === comentario.autorId) {
-        <button class="btn btn-sm btn-link" type="button" [disabled]="ocupado()" (click)="preparar(comentario, true)">Editar</button>
+        <button #editar class="btn btn-sm btn-link" type="button" [disabled]="ocupado() || inline !== null"
+                (click)="preparar(comentario, 'editar', editar)">Editar</button>
       }
       @if (usuario() && (usuario()?.id === comentario.autorId || usuario()?.id === autor())) {
         <button class="btn btn-sm btn-link text-danger" type="button" [disabled]="ocupado()" (click)="excluir(comentario)">Excluir</button>
       }
     </div>
   </article>
+</ng-template>
+
+<ng-template #formularioInline let-rascunho let-autor="autor">
+  <form (ngSubmit)="salvar(rascunho)" class="my-2">
+    <label class="form-label d-block">
+      {{ rascunho.acao === 'editar' ? 'Editar comentário' : 'Responder a ' + autor }}
+      <textarea #campoInline class="form-control" rows="3" maxlength="500" name="textoInline"
+                [(ngModel)]="rascunho.texto" required [disabled]="ocupado()"></textarea>
+    </label>
+    @if (erroInline()) { <p class="text-danger" role="alert">{{ erroInline() }}</p> }
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-sm btn-primary" type="submit" [disabled]="ocupado() || !rascunho.texto.trim()">
+        {{ rascunho.acao === 'editar' ? 'Salvar' : 'Enviar resposta' }}
+      </button>
+      <button class="btn btn-sm btn-outline-secondary" type="button" [disabled]="ocupado()" (click)="cancelar()">
+        Cancelar
+      </button>
+    </div>
+  </form>
 </ng-template>
