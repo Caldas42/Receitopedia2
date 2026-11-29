@@ -1,0 +1,76 @@
+<section class="superficie mt-4" aria-labelledby="titulo-comentarios">
+  <h2 id="titulo-comentarios">Comentários</h2>
+  <label class="form-label">Ordenar por
+    <select class="form-select" [ngModel]="ordem" (ngModelChange)="ordem = $event; carregar(0)" [disabled]="carregando() || ocupado()">
+      <option value="RECENTES">Mais recentes</option>
+      <option value="CURTIDOS">Mais curtidos</option>
+    </select>
+  </label>
+  @if (erro()) { <p class="text-danger" role="alert">{{ erro() }}</p> }
+  @if (usuario()) {
+    <form (ngSubmit)="salvar()" class="mb-3">
+      <label class="form-label d-block">
+        {{ editando ? 'Editar comentário' : alvo ? 'Responder a ' + alvo.autor : 'Escrever comentário' }}
+        <textarea class="form-control" rows="3" maxlength="500" name="texto" [(ngModel)]="texto" required
+                  [disabled]="ocupado()"></textarea>
+      </label>
+      <button class="btn btn-primary" type="submit" [disabled]="ocupado() || !texto.trim()">
+        {{ editando ? 'Salvar' : alvo ? 'Enviar resposta' : 'Publicar comentário' }}
+      </button>
+      @if (alvo) {
+        <button class="btn btn-link" type="button" [disabled]="ocupado()" (click)="limpar()">Cancelar</button>
+      }
+    </form>
+  }
+  @if (carregando()) {
+    <p role="status">Carregando comentários…</p>
+  } @else if (!topicos().length && !erro()) {
+    <p class="text-secondary">Nenhum comentário nesta página.</p>
+  }
+  @for (topico of topicos(); track topico.comentario.id) {
+    <ng-container *ngTemplateOutlet="item; context: { $implicit: topico.comentario }" />
+    @for (resposta of topico.respostas; track resposta.id) {
+      <div class="ms-4 ps-3 border-start">
+        <ng-container *ngTemplateOutlet="item; context: { $implicit: resposta }" />
+      </div>
+    }
+  }
+  @if (pagina || proxima()) {
+    <div class="d-flex align-items-center gap-2 mt-3">
+      <button class="btn btn-outline-secondary" type="button" (click)="carregar(pagina - 1)"
+              [disabled]="!pagina || carregando() || ocupado()">Anterior</button>
+      <span>Página {{ pagina + 1 }}</span>
+      <button class="btn btn-outline-secondary" type="button" (click)="carregar(pagina + 1)"
+              [disabled]="!proxima() || carregando() || ocupado()">Próxima</button>
+    </div>
+  }
+</section>
+
+<ng-template #item let-comentario>
+  <article class="border-top py-3">
+    <div class="small text-secondary">
+      <strong>{{ comentario.autor }}</strong> · {{ comentario.criadoEm | date:'dd/MM/yyyy HH:mm' }}
+      @if (comentario.editadoEm) {
+        <span [title]="(comentario.editadoEm | date:'dd/MM/yyyy HH:mm') ?? ''"> · editado</span>
+      }
+    </div>
+    <p class="my-1 text-break" style="white-space: pre-wrap">{{ comentario.texto }}</p>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      @if (usuario() && usuario()?.id !== comentario.autorId) {
+        <button class="btn btn-sm btn-outline-secondary" type="button" [attr.aria-pressed]="comentario.curtido"
+                [disabled]="ocupado()" (click)="curtir(comentario)">
+          {{ comentario.curtido ? 'Remover curtida' : 'Curtir' }} ({{ comentario.curtidas }})
+        </button>
+      } @else { <span class="small">{{ comentario.curtidas }} curtidas</span> }
+      @if (usuario() && !comentario.pai) {
+        <button class="btn btn-sm btn-link" type="button" [disabled]="ocupado()" (click)="preparar(comentario, false)">Responder</button>
+      }
+      @if (usuario()?.id === comentario.autorId) {
+        <button class="btn btn-sm btn-link" type="button" [disabled]="ocupado()" (click)="preparar(comentario, true)">Editar</button>
+      }
+      @if (usuario() && (usuario()?.id === comentario.autorId || usuario()?.id === autor())) {
+        <button class="btn btn-sm btn-link text-danger" type="button" [disabled]="ocupado()" (click)="excluir(comentario)">Excluir</button>
+      }
+    </div>
+  </article>
+</ng-template>

@@ -18,6 +18,10 @@
         <label class="form-label" for="titulo">Título (obrigatório)</label>
         <input class="form-control" id="titulo" formControlName="titulo" maxlength="120" />
       </div>
+      <label class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" formControlName="privada" />
+        Receita privada
+      </label>
       <div class="mb-3">
         <label class="form-label" for="descricao">Descrição <span class="text-secondary">(opcional)</span></label>
         <textarea class="form-control" rows="3" id="descricao" formControlName="descricao" maxlength="1000"></textarea>

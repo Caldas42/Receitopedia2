@@ -58,6 +58,11 @@ class Seguranca {
                         (requisicao, resposta, erro) -> resposta.setStatus(SC_UNAUTHORIZED)))
                 .authorizeHttpRequests(acesso -> acesso
                         .requestMatchers("/backend/sessao", "/backend/receitas/minhas", "/backend/chat/**", "/backend/pessoas", "/backend/pessoas/**").authenticated()
+                        .requestMatchers("/backend/social/amizades/**", "/backend/social/compartilhamentos/**",
+                                "/backend/social/minhas-avaliacoes").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/backend/social/**").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/backend/social/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/backend/social/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/backend/receitas").authenticated()
                         .requestMatchers(HttpMethod.POST, "/backend/categorias").hasRole(Papel.ADMIN.name())
                         .requestMatchers(HttpMethod.PUT, "/backend/categorias/*").hasRole(Papel.ADMIN.name())

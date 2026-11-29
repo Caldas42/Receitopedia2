@@ -32,6 +32,15 @@
         </div>
       }
     </header>
+    @if (receitaAtual.dados.privada) {
+      <p class="text-secondary">Receita privada</p>
+    }
+    @if (sessao.usuario() && (!receitaAtual.dados.privada || receitaAtual.dono?.id === sessao.usuario()?.id)) {
+      <div class="mb-3"><app-compartilhar-receita [receita]="receitaAtual.id" /></div>
+    }
+    @if (falhaCompartilhamento()) {
+      <p class="text-danger" role="alert">{{ falhaCompartilhamento() }}</p>
+    }
     @if (formatarTempo(receitaAtual.dados.tempoPreparo?.minutosTotais ?? null); as tempo) {
       <p class="tempo-receita">Tempo de preparo: {{ tempo }}</p>
     }
@@ -154,4 +163,6 @@
       </section>
     </div>
   </article>
+  <app-avaliacao-receita [receita]="receitaAtual.id" [autor]="receitaAtual.dono?.id ?? null" />
+  <app-comentarios-receita [receita]="receitaAtual.id" [autor]="receitaAtual.dono?.id ?? null" />
 }

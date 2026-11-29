@@ -50,6 +50,12 @@ class ChatControlador {
         return chat.historico(ator.id(), conversa, busca, antes);
     }
 
+    @GetMapping("/conversas/{conversa}/receitas-recebidas")
+    List<Mensagem> receitasRecebidas(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID conversa,
+            @RequestParam(defaultValue = "9223372036854775807") long antes) {
+        return chat.receitasRecebidas(ator.id(), conversa, antes);
+    }
+
     @PostMapping(value = "/conversas/{conversa}/mensagens", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
     Mensagem enviar(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID conversa, @RequestBody Envio dados) {

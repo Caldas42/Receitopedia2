@@ -24,6 +24,7 @@ export interface Mensagem {
   editada: boolean;
   apagada: boolean;
   status: 'ENVIADA' | 'ENTREGUE' | 'LIDA';
+  compartilhamento: { receitaId: string | null; titulo: string | null; ativo: boolean; visto: boolean } | null;
   anexos: { id: string; tipo: string; miniatura: boolean }[];
 }
 
@@ -82,6 +83,11 @@ export class ChatApi {
       params['antes'] = antes;
     }
     return firstValueFrom(this.http.get<Mensagem[]>(this.rota(conversa, '/mensagens'), { params }));
+  }
+
+  receitasRecebidas(conversa: string, antes?: number) {
+    const params = antes === undefined ? undefined : { antes };
+    return firstValueFrom(this.http.get<Mensagem[]>(this.rota(conversa, '/receitas-recebidas'), { params }));
   }
 
   marcarLeituras(conversa: string, ids: string[]) {

@@ -7,11 +7,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import dev.pedrocaldas.receitopedia.aplicacao.receitas.AcessoReceitas;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.AlteracaoFotos;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.BuscaReceitas;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.FotoNaoEncontrada;
@@ -46,7 +50,11 @@ import dev.pedrocaldas.receitopedia.dominio.receitas.SelecaoFotos;
 public class ReceitaControlador {
     private final ReceitaServicoAplicacao servico;
 
-    public ReceitaControlador(ReceitaServicoAplicacao servico) {
+    private final AcessoReceitas acesso;
+
+    public ReceitaControlador(ReceitaServicoAplicacao servico,
+            AcessoReceitas acesso) {
+        this.acesso = acesso;
         this.servico = servico;
     }
 
@@ -86,14 +94,19 @@ public class ReceitaControlador {
     }
 
     @GetMapping("/{id}")
-    public Receita visualizar(@PathVariable UUID id) {
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Receita visualizar(@PathVariable UUID id, @AuthenticationPrincipal UsuarioPrincipal usuario) {
+        acesso.exigir(id, usuario == null ? null : usuario.id(), false);
         return servico.visualizar(id);
     }
 
     @GetMapping("/{id}/fotos/{fotoId}")
-    public ResponseEntity<byte[]> visualizarFoto(@PathVariable UUID id, @PathVariable UUID fotoId) {
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public ResponseEntity<byte[]> visualizarFoto(@PathVariable UUID id, @PathVariable UUID fotoId,
+            @AuthenticationPrincipal UsuarioPrincipal usuario) {
+        acesso.exigir(id, usuario == null ? null : usuario.id(), false);
         var foto = servico.visualizarFoto(id, fotoId);
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(foto.tipo())).body(foto.bytes());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.parseMediaType(foto.tipo())).body(foto.bytes());
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -153,9 +166,9 @@ public class ReceitaControlador {
     }
 
     record Formulario(String titulo, String descricao, List<String> ingredientes, List<String> etapas,
-            Long versao, Integer horas, Integer minutos, List<UUID> fotosMantidas, Integer fotoPrincipal, List<UUID> categorias) {
+            Long versao, Integer horas, Integer minutos, List<UUID> fotosMantidas, Integer fotoPrincipal, List<UUID> categorias, Boolean privada) {
         DadosReceita dados() {
-            return new DadosReceita(titulo, descricao, ingredientes, etapas, TempoPreparo.informado(horas, minutos));
+            return new DadosReceita(titulo, descricao, ingredientes, etapas, TempoPreparo.informado(horas, minutos), privada);
         }
     }
 }

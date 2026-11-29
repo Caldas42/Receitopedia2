@@ -10,7 +10,7 @@ public interface PessoasRepositorio {
 
     List<Pessoa> buscar(UUID ator, Lista lista, String trecho, String cursor, int limite);
 
-    enum Lista { SEGUINDO, TODOS, AMIGOS }
+    enum Lista { SEGUINDO, TODOS, AMIGOS, AMIZADES }
 
     record Pessoa(UUID id, String nomeUsuario, String cursor) {}
 }

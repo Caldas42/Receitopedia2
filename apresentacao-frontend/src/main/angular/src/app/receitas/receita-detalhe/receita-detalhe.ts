@@ -7,11 +7,15 @@ import { PessoasApi } from '../../pessoas/pessoas-api';
 import { SessaoApi } from '../../contas/sessao-api';
 import { caminhoFoto, formatarTempo, mensagemDeErro, Receita, ReceitaApi } from '../receita-api';
 
+import { AvaliacaoReceita } from './avaliacao-receita';
+import { ComentariosReceita } from './comentarios-receita';
+import { CompartilharReceita } from './compartilhar-receita';
+import { SocialApi } from '../social-api';
 import { TagsReceita } from '../categorias/tags-receita';
 
 @Component({
   selector: 'app-receita-detalhe',
-  imports: [RouterLink, TagsReceita],
+  imports: [RouterLink, TagsReceita, AvaliacaoReceita, ComentariosReceita, CompartilharReceita],
   templateUrl: './receita-detalhe.html',
   styleUrl: './receita-detalhe.css',
 })
@@ -21,6 +25,7 @@ export class ReceitaDetalhe implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pessoas = inject(PessoasApi);
+  private readonly social = inject(SocialApi);
   private toque: { x: number; y: number } | null = null;
   private id = '';
 
@@ -32,6 +37,7 @@ export class ReceitaDetalhe implements OnInit {
   protected readonly confirmando = signal(false);
   protected readonly removendo = signal(false);
   protected readonly falha = signal('');
+  protected readonly falhaCompartilhamento = signal('');
   protected readonly conflito = signal(false);
   protected readonly fotoAmpliada = signal<number | null>(null);
   protected readonly seguindo = signal<boolean | null>(null);
@@ -82,7 +88,15 @@ export class ReceitaDetalhe implements OnInit {
         finalize(() => this.carregando.set(false)),
       )
       .subscribe({
-        next: (receita) => this.receita.set(receita),
+        next: (receita) => {
+          this.receita.set(receita);
+          const compartilhamento = this.rota.snapshot.queryParamMap.get('compartilhamento');
+          if (compartilhamento) {
+            void this.social.compartilhamento(compartilhamento, 'VER').catch(() => {
+              this.falhaCompartilhamento.set('Não foi possível marcar o compartilhamento como visto.');
+            });
+          }
+        },
         error: (erro) => {
           this.receita.set(null);
           this.falha.set(mensagemDeErro(erro, 'Não foi possível carregar a receita.'));

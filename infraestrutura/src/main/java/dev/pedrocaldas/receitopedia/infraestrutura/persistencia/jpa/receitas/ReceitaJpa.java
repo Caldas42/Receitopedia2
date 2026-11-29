@@ -52,6 +52,8 @@ public class ReceitaJpa {
 
     private Integer tempoMinutos;
 
+    private boolean privada;
+
     @ElementCollection
     @CollectionTable(name = "receita_ingrediente", joinColumns = @JoinColumn(name = "receita_id"))
     @OrderColumn(name = "posicao")
@@ -85,6 +87,9 @@ public class ReceitaJpa {
     }
 
     void preencher(DadosReceita dados) {
+        if (dados.privada() != null) {
+            privada = dados.privada();
+        }
         titulo = dados.titulo();
         tituloChave = TextosReceitas.normalizar(titulo);
         descricao = dados.descricao();
@@ -123,7 +128,7 @@ public class ReceitaJpa {
 
     Receita paraDominio() {
         var tempo = tempoMinutos == null ? null : new TempoPreparo(tempoMinutos);
-        return new Receita(id, versao, new DadosReceita(titulo, descricao, ingredientes, etapas, tempo), autor(), fotos(),
+        return new Receita(id, versao, new DadosReceita(titulo, descricao, ingredientes, etapas, tempo, privada), autor(), fotos(),
                 categorias.stream().map(CategoriaJpa::paraDominio).toList());
     }
 }

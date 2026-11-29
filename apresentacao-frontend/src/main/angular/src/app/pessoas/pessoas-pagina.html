@@ -4,6 +4,31 @@
 @if (erro()) {
   <p class="alert alert-danger" role="alert">{{ erro() }}</p>
 }
+<section class="superficie mb-4" aria-labelledby="titulo-amigos">
+  <h2 id="titulo-amigos">Amigos e solicitações</h2>
+  @if (!amizades().length) { <p class="text-secondary mb-0">Nenhuma amizade ou solicitação.</p> }
+  <ul class="list-group list-group-flush">
+    @for (item of amizades(); track item.id) {
+      <li class="list-group-item d-flex align-items-center flex-wrap gap-2 px-0 bg-transparent">
+        <strong>{{ item.nome }}</strong>
+        @switch (item.estado) {
+          @case ('AMIGO') {
+            <span class="text-secondary">Amigo</span>
+            <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="alterandoAmizade()"
+                    (click)="amizade(item.id, 'DESFAZER')">Desfazer amizade</button>
+          }
+          @case ('ENVIADA') { <span class="text-secondary">Solicitação enviada</span> }
+          @case ('RECEBIDA') {
+            <button type="button" class="btn btn-sm btn-primary" [disabled]="alterandoAmizade()"
+                    (click)="amizade(item.id, 'ACEITAR')">Aceitar</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="alterandoAmizade()"
+                    (click)="amizade(item.id, 'RECUSAR')">Recusar</button>
+          }
+        }
+      </li>
+    }
+  </ul>
+</section>
 <div class="listas-pessoas">
   @for (aba of abas; track aba.tipo) {
     @let lista = listas()[aba.tipo];
@@ -14,6 +39,10 @@
           @for (pessoa of lista.pessoas; track pessoa.id) {
             <li class="list-group-item d-flex align-items-center justify-content-between gap-2 px-0 bg-transparent">
               <strong class="text-break">{{ pessoa.nomeUsuario }}</strong>
+              @if (!vinculo(pessoa.id)) {
+                <button type="button" class="btn btn-sm btn-outline-primary ms-auto" [disabled]="alterandoAmizade()"
+                        (click)="amizade(pessoa.id, 'SOLICITAR')">Adicionar amigo</button>
+              }
               <button type="button" class="btn btn-sm" [class.btn-primary]="aba.tipo === 'TODOS'"
                       [class.btn-outline-secondary]="aba.tipo === 'SEGUINDO'" [disabled]="!!alterando()"
                       [attr.aria-label]="(aba.tipo === 'TODOS' ? 'Seguir ' : 'Deixar de seguir ') + pessoa.nomeUsuario"

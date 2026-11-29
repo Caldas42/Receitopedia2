@@ -3,7 +3,12 @@ package dev.pedrocaldas.receitopedia.dominio.receitas;
 import java.util.List;
 
 public record DadosReceita(String titulo, String descricao, List<String> ingredientes,
-        List<String> etapas, TempoPreparo tempoPreparo) {
+        List<String> etapas, TempoPreparo tempoPreparo, Boolean privada) {
+    public DadosReceita(String titulo, String descricao, List<String> ingredientes,
+            List<String> etapas, TempoPreparo tempoPreparo) {
+        this(titulo, descricao, ingredientes, etapas, tempoPreparo, null);
+    }
+
     public DadosReceita {
         titulo = textoObrigatorio(titulo, 120, "O título");
         descricao = descricao == null ? "" : descricao.strip();

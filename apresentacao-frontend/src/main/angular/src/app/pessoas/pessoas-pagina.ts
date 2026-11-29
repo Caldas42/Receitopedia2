@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { mensagemDeErro } from '../receitas/receita-api';
+import { AcaoAmizade, SocialApi, Vinculo } from '../receitas/social-api';
 import { Pessoa, PessoasApi } from './pessoas-api';
 
 type Lista = 'SEGUINDO' | 'TODOS';
@@ -25,6 +26,35 @@ const INICIAL: EstadoLista = { pessoas: [], cursor: '', carregando: false, falho
 })
 export class PessoasPagina implements AfterViewInit {
   private readonly api = inject(PessoasApi);
+  private readonly social = inject(SocialApi);
+  protected readonly amizades = signal<Vinculo[]>([]);
+  protected readonly alterandoAmizade = signal(false);
+
+  async ngOnInit() {
+    try {
+      this.amizades.set(await this.social.amizades());
+    } catch {
+      this.erro.set('Não foi possível carregar as amizades.');
+    }
+  }
+
+  protected vinculo(id: string) {
+    return this.amizades().some(item => item.id === id);
+  }
+
+  protected async amizade(id: string, acao: AcaoAmizade) {
+    this.alterandoAmizade.set(true);
+    this.erro.set('');
+    try {
+      await this.social.amizade(id, acao);
+      this.amizades.set(await this.social.amizades());
+    } catch (erro) {
+      this.erro.set(mensagemDeErro(erro as HttpErrorResponse, 'Não foi possível atualizar a amizade.'));
+    } finally {
+      this.alterandoAmizade.set(false);
+    }
+  }
+
   private readonly destroy = inject(DestroyRef);
   private readonly sentinelas = viewChildren<ElementRef<HTMLDivElement>>('sentinela');
   private geracao = 0;

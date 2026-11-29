@@ -34,6 +34,7 @@ import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConflitoMensagem;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConteudoMensagem;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.EstadoMensagem;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.OperacaoProibida;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.RegrasConversa;
 import dev.pedrocaldas.receitopedia.dominio.receitas.TextosReceitas;
 import dev.pedrocaldas.receitopedia.dominio.receitas.TipoFoto;
@@ -46,12 +47,15 @@ import jakarta.persistence.PersistenceContext;
 @Repository
 class ChatJdbc implements ConversasRepositorio {
     private static final String MENSAGENS = """
-            select m.*, u.nome_usuario,
+            select m.*, u.nome_usuario, s.mensagem_id as compartilhamento, s.receita_id, s.ativo,
+                s.visto, case when not r.privada or r.dono_id = s.remetente then r.titulo end as receita_titulo,
                 exists (select 1 from chat_membro p
                     where p.conversa_id = m.conversa_id and p.ativo and p.usuario_id <> m.autor_id
                       and not exists (select 1 from chat_recibo r
                         where r.mensagem_id = m.id and r.usuario_id = p.usuario_id and r.lida_em is not null)) as leitura_pendente
             from chat_mensagem m join usuario u on u.id = m.autor_id
+            left join receita_compartilhada s on s.mensagem_id = m.id
+            left join receita r on r.id = s.receita_id
             """;
 
     private final JdbcTemplate jdbc;
@@ -83,11 +87,16 @@ class ChatJdbc implements ConversasRepositorio {
                         (b.autor_id = u.id and b.alvo_id = :ator)) as bloqueada,
                     exists (select 1 from chat_bloqueio b where b.autor_id = :ator and b.alvo_id = u.id) as bloqueio_meu,
                     (select case when m.apagada then 'Mensagem apagada'
+                        when s.mensagem_id is not null then 'Receita compartilhada'
                         when m.texto = '' then 'Imagem' else m.texto end
-                     from chat_mensagem m where m.conversa_id = c.id and (m.processada or m.autor_id = :ator)
+                     from chat_mensagem m left join receita_compartilhada s on s.mensagem_id = m.id
+                     where m.conversa_id = c.id and (m.processada or m.autor_id = :ator)
+                        and (s.mensagem_id is null or s.remetente = :ator or (s.ativo and not s.removido))
                      order by m.sequencia desc limit 1) as ultima,
                     (select count(*) from chat_mensagem m where m.conversa_id = c.id and m.processada
                         and not m.apagada and m.autor_id <> :ator
+                        and not exists (select 1 from receita_compartilhada s where s.mensagem_id = m.id
+                            and (not s.ativo or s.removido))
                         and not exists (select 1 from chat_recibo r where r.mensagem_id = m.id
                              and r.usuario_id = :ator and r.lida_em is not null)) as nao_lidas
                 from chat_membro p join chat_conversa c on c.id = p.conversa_id
@@ -146,9 +155,24 @@ class ChatJdbc implements ConversasRepositorio {
         String filtro = trecho.equals("%%") ? "" : " and not m.apagada and m.texto_chave like :trecho escape '!'";
         return anexar(consultas.query(MENSAGENS + """
                 where m.conversa_id = :conversa and (m.processada or m.autor_id = :ator)
+                and (s.mensagem_id is null or s.remetente = :ator or (s.ativo and not s.removido))
                 and m.sequencia < :antes
                 """ + filtro + " order by m.sequencia desc limit " + ChatServico.PAGINA,
                 Map.of("ator", ator, "conversa", conversa, "antes", antes, "trecho", trecho), ChatJdbc::mensagem));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Mensagem> receitasRecebidas(UUID ator, UUID conversa, long antes) {
+        if (!"DM".equals(acessar(ator, conversa, false).tipo())) {
+            throw new ConversaIndisponivel();
+        }
+        return consultas.query(MENSAGENS + """
+                where m.conversa_id = :conversa and m.processada and not m.apagada
+                    and s.destinatario = :ator and s.ativo and not s.removido
+                    and m.sequencia < :antes
+                order by m.sequencia desc limit
+                """ + ChatServico.PAGINA, Map.of("ator", ator, "conversa", conversa, "antes", antes), ChatJdbc::mensagem);
     }
 
     @Override
@@ -313,6 +337,12 @@ class ChatJdbc implements ConversasRepositorio {
     @Transactional
     public Mensagem alterar(UUID ator, UUID conversa, UUID id, long versao, String texto, boolean apagar) {
         acessar(ator, conversa, false);
+        if (jdbc.queryForObject("""
+                select count(*) from receita_compartilhada s join chat_mensagem m on m.id = s.mensagem_id
+                where m.id = ? and m.conversa_id = ? and (s.remetente = ? or s.destinatario = ?)
+                """, Long.class, id, conversa, ator, ator) > 0) {
+            throw new OperacaoProibida("Use as ações do compartilhamento.");
+        }
         var mensagem = entidades.find(MensagemJpa.class, id);
         if (mensagem == null || !mensagem.conversaId().equals(conversa)) {
             throw new ConversaIndisponivel();
@@ -403,7 +433,7 @@ class ChatJdbc implements ConversasRepositorio {
         });
         return mensagens.stream().map(m -> new Mensagem(m.id(), m.sequencia(), m.autorId(), m.autor(), m.texto(),
                 m.versao(), m.enviadaEm(), m.editada(), m.apagada(), m.status(),
-                anexos.getOrDefault(m.id(), List.of()))).toList();
+                anexos.getOrDefault(m.id(), List.of()), m.compartilhamento())).toList();
     }
 
     private void travarUsuarios(Par par) {
@@ -419,10 +449,13 @@ class ChatJdbc implements ConversasRepositorio {
 
     private static Mensagem mensagem(ResultSet rs, int numero) throws SQLException {
         boolean apagada = rs.getBoolean("apagada");
+        var compartilhamento = uuid(rs, "compartilhamento") == null ? null :
+                new DadosChat.ReceitaCompartilhada(uuid(rs, "receita_id"), rs.getString("receita_titulo"),
+                        rs.getBoolean("ativo"), rs.getBoolean("visto"));
         return new Mensagem(uuid(rs, "id"), rs.getLong("sequencia"), uuid(rs, "autor_id"), rs.getString("nome_usuario"),
                 apagada ? "" : rs.getString("texto"), rs.getLong("versao"),
                 rs.getObject("enviada_em", OffsetDateTime.class).toInstant(), rs.getBoolean("editada"),
-                apagada, EstadoMensagem.calcular(rs.getBoolean("processada"), rs.getBoolean("leitura_pendente")).name(), List.of());
+                apagada, EstadoMensagem.calcular(rs.getBoolean("processada"), rs.getBoolean("leitura_pendente")).name(), List.of(), compartilhamento);
     }
 
     static UUID uuid(ResultSet rs, String coluna) throws SQLException {

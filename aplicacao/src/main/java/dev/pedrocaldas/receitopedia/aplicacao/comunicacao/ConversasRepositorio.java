@@ -15,6 +15,8 @@ public interface ConversasRepositorio {
 
     List<Mensagem> historico(UUID ator, UUID conversa, String trecho, long antes);
 
+    List<Mensagem> receitasRecebidas(UUID ator, UUID conversa, long antes);
+
     void ler(UUID ator, UUID conversa, List<UUID> ids);
 
     void bloquear(UUID ator, UUID alvo, boolean bloquear);

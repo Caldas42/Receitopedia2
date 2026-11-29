@@ -2,6 +2,8 @@ import {
   afterNextRender, ChangeDetectorRef, Component, computed, DestroyRef, ElementRef, inject,
   Injector, OnInit, signal, viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SocialApi, AcaoCompartilhamento } from '../receitas/social-api';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -15,13 +17,15 @@ type Envio = { conversa: string; id: string; texto: string; arquivos: File[] };
 
 @Component({
   selector: 'app-chat-pagina',
-  imports: [FormsModule, DatePipe, SeletorAmigos],
+  imports: [FormsModule, DatePipe, SeletorAmigos, RouterLink],
   templateUrl: './chat-pagina.html',
   styleUrl: './chat-pagina.css',
   host: { '(document:visibilitychange)': 'marcarVisiveis()' },
 })
 export class ChatPagina implements OnInit {
   protected readonly api = inject(ChatApi);
+  private readonly social = inject(SocialApi);
+  protected readonly alterandoCompartilhamento = signal(false);
   private readonly injector = inject(Injector);
   private readonly destroy = inject(DestroyRef);
   private readonly detector = inject(ChangeDetectorRef);
@@ -39,6 +43,9 @@ export class ChatPagina implements OnInit {
   protected readonly id = signal<string | null>(null);
   protected readonly conversa = computed(() => this.conversas().find((item) => item.id === this.id()));
   protected readonly mensagens = signal<Mensagem[]>([]);
+  protected readonly mostrandoReceitas = signal(false);
+  protected readonly mensagensExibidas = computed(() => this.mostrandoReceitas()
+    ? [...this.mensagens()].reverse() : this.mensagens());
   protected readonly anteriores = signal(false);
   protected readonly grupo = signal<Grupo | null>(null);
   protected readonly idsDosMembros = computed(() => this.grupo()?.membros.map(({ id }) => id) ?? []);
@@ -80,6 +87,7 @@ export class ChatPagina implements OnInit {
   }
 
   protected selecionar(id: string) {
+    this.mostrandoReceitas.set(false);
     this.id.set(id);
     this.mensagens.set([]);
     this.anteriores.set(false);
@@ -103,6 +111,16 @@ export class ChatPagina implements OnInit {
       this.selecionar(resposta.id);
       await this.sincronizar();
     });
+  }
+
+  protected alternarReceitas() {
+    this.mostrandoReceitas.update(aberto => !aberto);
+    this.buscaAberta.set(false);
+    this.termo = this.busca = '';
+    this.mensagens.set([]);
+    this.anteriores.set(false);
+    this.editar(null);
+    void this.carregarMensagens(!this.mostrandoReceitas());
   }
 
   protected alternarBusca() {
@@ -202,6 +220,24 @@ export class ChatPagina implements OnInit {
         await this.api.apagar(conversa, mensagem);
         await this.sincronizar();
       });
+    }
+  }
+
+  protected async alterarCompartilhamento(id: string, acao: AcaoCompartilhamento) {
+    this.alterandoCompartilhamento.set(true);
+    this.erro.set('');
+    try {
+      await this.social.compartilhamento(id, acao);
+      if (acao === 'REMOVER') {
+        this.mensagens.update(itens => itens.filter(item => item.id !== id));
+      } else {
+        this.mensagens.update(itens => itens.map(item => item.id === id && item.compartilhamento
+          ? { ...item, compartilhamento: { ...item.compartilhamento, ativo: false } } : item));
+      }
+    } catch {
+      this.erro.set('Não foi possível atualizar o compartilhamento.');
+    } finally {
+      this.alterandoCompartilhamento.set(false);
     }
   }
 
@@ -309,7 +345,9 @@ export class ChatPagina implements OnInit {
     const seguir = !painel || painel.scrollHeight - painel.scrollTop - painel.clientHeight < 70;
     const altura = painel?.scrollHeight ?? 0;
     try {
-      const novas = (await this.api.historico(id, this.termo, antes)).reverse();
+      const receitas = this.mostrandoReceitas();
+      const novas = (await (receitas ? this.api.receitasRecebidas(id, antes)
+        : this.api.historico(id, this.termo, antes))).reverse();
       if (id !== this.id() || revisao !== this.revisao) {
         return;
       }
@@ -326,6 +364,9 @@ export class ChatPagina implements OnInit {
       afterNextRender(() => {
         const elemento = this.painel()?.nativeElement;
         if (elemento && id === this.id()) {
+          if (receitas) {
+            return;
+          }
           if (antes !== undefined) {
             elemento.scrollTop += elemento.scrollHeight - altura;
           } else if (rodape || seguir) {

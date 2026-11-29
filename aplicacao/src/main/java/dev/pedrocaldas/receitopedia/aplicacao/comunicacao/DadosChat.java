@@ -23,7 +23,9 @@ public final class DadosChat {
             String ultimaMensagem, long naoLidas) {}
 
     public record Mensagem(UUID id, long sequencia, UUID autorId, String autor, String texto, long versao,
-            Instant enviadaEm, boolean editada, boolean apagada, String status, List<Anexo> anexos) {}
+            Instant enviadaEm, boolean editada, boolean apagada, String status, List<Anexo> anexos, ReceitaCompartilhada compartilhamento) {}
+
+    public record ReceitaCompartilhada(UUID receitaId, String titulo, boolean ativo, boolean visto) {}
 
     public enum AcaoGrupo { REMOVER, PROMOVER, SAIR }
 

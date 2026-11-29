@@ -38,6 +38,7 @@ export class ReceitaFormulario implements OnInit, OnDestroy {
   protected readonly falhaCategorias = signal(false);
   protected readonly conflito = signal(false);
   protected readonly formulario = inject(FormBuilder).nonNullable.group({
+    privada: [false],
     titulo: ['', [Validators.required, Validators.maxLength(120)]],
     descricao: ['', Validators.maxLength(1000)],
     ingredientes: ['', Validators.required],
@@ -69,6 +70,7 @@ export class ReceitaFormulario implements OnInit, OnDestroy {
           this.fotos.set(existentes);
           this.fotoPrincipal.set(existentes[0] ?? null);
           this.formulario.setValue({
+            privada: dados.privada,
             titulo: dados.titulo,
             descricao: dados.descricao,
             ingredientes: dados.ingredientes.join('\n'),
@@ -147,6 +149,7 @@ export class ReceitaFormulario implements OnInit, OnDestroy {
 
     const campos = this.formulario.getRawValue();
     const dados: DadosReceita = {
+      privada: campos.privada,
       titulo: campos.titulo.trim(),
       descricao: campos.descricao.trim(),
       ingredientes: this.linhasDe(campos.ingredientes),

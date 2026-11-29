@@ -46,7 +46,11 @@
       <header class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
         <h2>{{ atual.nome }}</h2>
         <div class="acoes">
-          <button #lupa type="button" class="btn btn-sm btn-outline-secondary lupa-chat"
+          @if (atual.tipo === 'DM') {
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="alternarReceitas()"
+                    [attr.aria-pressed]="mostrandoReceitas()">Receitas recebidas</button>
+          }
+          <button #lupa type="button" [hidden]="mostrandoReceitas()" class="btn btn-sm btn-outline-secondary lupa-chat"
                   [attr.aria-expanded]="buscaAberta()" [attr.aria-controls]="buscaAberta() ? 'busca-chat' : null"
                   [attr.aria-label]="buscaAberta() ? 'Fechar busca no histórico' : 'Buscar no histórico'"
                   (click)="alternarBusca()">
@@ -105,15 +109,15 @@
         </form>
       }
       <div class="historico" #historico (scroll)="marcarVisiveis()" aria-label="Histórico">
-        @if (anteriores()) {
+        @if (anteriores() && !mostrandoReceitas()) {
           <button type="button" class="btn btn-sm btn-outline-secondary mb-2" [disabled]="carregandoAnterior()" (click)="carregarAnteriores()">
             Carregar mensagens anteriores
           </button>
         }
         @if (!mensagens().length) {
-          <p class="text-secondary">{{ termo ? 'Nenhuma mensagem encontrada.' : 'Nenhuma mensagem.' }}</p>
+          <p class="text-secondary">{{ mostrandoReceitas() ? 'Nenhuma receita recebida.' : termo ? 'Nenhuma mensagem encontrada.' : 'Nenhuma mensagem.' }}</p>
         }
-        @for (mensagem of mensagens(); track mensagem.id) {
+        @for (mensagem of mensagensExibidas(); track mensagem.id) {
           <article class="mensagem" [class.propria]="mensagem.autorId === usuario()?.id"
                    [attr.data-leitura]="mensagem.autorId !== usuario()?.id && !mensagem.apagada ? mensagem.id : null">
             <div class="small text-secondary detalhe-mensagem">
@@ -123,7 +127,32 @@
             @if (mensagem.apagada) {
               <p class="mb-0 fst-italic">Mensagem apagada</p>
             } @else {
-              @if (editando?.id === mensagem.id) {
+              @if (mensagem.compartilhamento; as receita) {
+                @let propria = mensagem.autorId === usuario()?.id;
+                <div class="border rounded p-2 my-1">
+                  <strong>Receita compartilhada</strong>
+                  @if (!receita.ativo) {
+                    <p class="mb-0">Compartilhamento revogado</p>
+                  } @else if (receita.titulo && receita.receitaId) {
+                    <a class="d-block" [routerLink]="['/receitas', receita.receitaId]"
+                       [queryParams]="!propria && !receita.visto ? { compartilhamento: mensagem.id } : {}">{{ receita.titulo }}</a>
+                    @if (mensagem.texto) {
+                      <p class="texto-mensagem mb-0">{{ mensagem.texto }}</p>
+                    }
+                    @if (!receita.visto && !propria) { <span class="badge text-bg-primary">Não vista</span> }
+                    @if (receita.visto && propria) { <span class="small text-secondary">Receita vista</span> }
+                  } @else {
+                    <p class="mb-0">Receita indisponível</p>
+                  }
+                  @if (receita.ativo) {
+                    <button class="btn btn-link btn-sm text-danger p-0 d-block" type="button"
+                            [disabled]="alterandoCompartilhamento()"
+                            (click)="alterarCompartilhamento(mensagem.id, propria ? 'REVOGAR' : 'REMOVER')">
+                      {{ propria ? 'Revogar compartilhamento' : 'Remover da conversa' }}
+                    </button>
+                  }
+                </div>
+              } @else if (editando?.id === mensagem.id) {
                 <form (ngSubmit)="confirmarEdicao(atual.id)" class="mb-2">
                   <textarea class="form-control" aria-label="Editar texto" name="textoEdicao" maxlength="2000" [(ngModel)]="textoEdicao"></textarea>
                   <div class="acoes mt-2">
@@ -144,7 +173,7 @@
                 @if (mensagem.autorId === usuario()?.id) {
                   <span>{{ mensagem.status === 'LIDA' ? 'Lida' : mensagem.status === 'ENTREGUE' ? 'Entregue' : 'Enviada' }}</span>
                 }
-                @if (podeAlterar(mensagem) && !editando) {
+                @if (!mensagem.compartilhamento && podeAlterar(mensagem) && !editando) {
                   <button type="button" class="btn btn-link btn-sm p-0" (click)="editar(mensagem)">Editar</button>
                   <button type="button" class="btn btn-link btn-sm p-0 text-danger" (click)="apagar(atual.id, mensagem)">Apagar</button>
                 }
@@ -154,7 +183,12 @@
         }
       </div>
 
-      @if (atual.bloqueada) {
+      @if (mostrandoReceitas()) {
+        @if (anteriores()) {
+          <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="carregandoAnterior()"
+                  (click)="carregarAnteriores()">Carregar receitas anteriores</button>
+        }
+      } @else if (atual.bloqueada) {
         <p class="mb-0 text-secondary" role="status">As mensagens diretas nesta conversa estão bloqueadas.</p>
       } @else {
         <form class="caixa-mensagem" (ngSubmit)="enviar()">

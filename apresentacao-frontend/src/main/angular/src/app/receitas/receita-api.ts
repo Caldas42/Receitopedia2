@@ -11,6 +11,7 @@ export interface DadosReceita {
   horas: number | null;
   minutos: number | null;
   categorias: string[];
+  privada: boolean;
 }
 
 export function formatarTempo(minutosTotais: number | null): string | null {

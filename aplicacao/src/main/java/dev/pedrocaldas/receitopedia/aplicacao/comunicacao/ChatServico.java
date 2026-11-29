@@ -33,6 +33,10 @@ public class ChatServico {
         return repositorio.enviar(ator, conversa, id, conteudo, anexos);
     }
 
+    public void enviarReceita(UUID ator, UUID conversa, UUID id, String texto) {
+        repositorio.enviar(ator, conversa, id, new ConteudoMensagem(texto, 0, true), List.of());
+    }
+
     public List<Mensagem> historico(UUID ator, UUID conversa, String busca, long antes) {
         String termo = busca.strip();
         if (termo.codePointCount(0, termo.length()) > 100 || antes <= 0) {
@@ -40,6 +44,13 @@ public class ChatServico {
         }
         String literal = TextosReceitas.normalizar(termo).replace("!", "!!").replace("%", "!%").replace("_", "!_");
         return repositorio.historico(ator, conversa, "%" + literal + "%", antes);
+    }
+
+    public List<Mensagem> receitasRecebidas(UUID ator, UUID conversa, long antes) {
+        if (antes <= 0) {
+            throw new IllegalArgumentException("Informe uma página válida.");
+        }
+        return repositorio.receitasRecebidas(ator, conversa, antes);
     }
 
     public void ler(UUID ator, UUID conversa, List<UUID> ids) {

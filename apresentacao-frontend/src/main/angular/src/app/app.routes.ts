@@ -1,3 +1,4 @@
+import { RankingReceitas } from './receitas/ranking-receitas';
 import { Routes } from '@angular/router';
 import { ReceitaDetalhe } from './receitas/receita-detalhe/receita-detalhe';
 import { ReceitaFormulario } from './receitas/receita-formulario/receita-formulario';
@@ -18,6 +19,7 @@ export const routes: Routes = [
   { path: 'pessoas', component: PessoasPagina, canActivate: [exigeSessao], title: 'Pessoas | Receitopédia' },
   { path: 'mensagens', component: ChatPagina, canActivate: [exigeSessao], title: 'Mensagens | Receitopédia' },
   { path: 'categorias', component: CategoriasAdmin, canActivate: [exigeAdmin], title: 'Categorias | Receitopédia' },
+  { path: 'ranking', component: RankingReceitas, title: 'Ranking | Receitopédia' },
   { path: 'receitas', component: ReceitaLista, title: 'Receitas | Receitopédia' },
   {
     path: 'minhas-receitas',

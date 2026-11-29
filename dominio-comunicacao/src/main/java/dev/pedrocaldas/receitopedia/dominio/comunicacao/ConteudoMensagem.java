@@ -1,6 +1,10 @@
 package dev.pedrocaldas.receitopedia.dominio.comunicacao;
 
-public record ConteudoMensagem(String texto, int anexos) {
+public record ConteudoMensagem(String texto, int anexos, boolean receita) {
+    public ConteudoMensagem(String texto, int anexos) {
+        this(texto, anexos, false);
+    }
+
     public ConteudoMensagem {
         texto = texto == null ? "" : texto.strip();
         if (texto.codePointCount(0, texto.length()) > 2000) {
@@ -9,7 +13,7 @@ public record ConteudoMensagem(String texto, int anexos) {
         if (anexos < 0 || anexos > 4) {
             throw new IllegalArgumentException("Envie até quatro imagens por mensagem.");
         }
-        if (texto.isBlank() && anexos == 0) {
+        if (texto.isBlank() && anexos == 0 && !receita) {
             throw new IllegalArgumentException("Escreva uma mensagem ou anexe uma imagem.");
         }
     }

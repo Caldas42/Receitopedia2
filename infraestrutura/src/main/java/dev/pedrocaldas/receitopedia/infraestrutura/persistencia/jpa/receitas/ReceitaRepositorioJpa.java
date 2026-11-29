@@ -69,6 +69,8 @@ public class ReceitaRepositorioJpa implements ReceitaRepositorio {
         var condicoes = new ArrayList<String>();
         if (donoId != null) {
             condicoes.add("receita.dono.id = :donoId");
+        } else {
+            condicoes.add("not receita.privada");
         }
         for (int i = 0; i < palavras.size(); i++) {
             condicoes.add("""

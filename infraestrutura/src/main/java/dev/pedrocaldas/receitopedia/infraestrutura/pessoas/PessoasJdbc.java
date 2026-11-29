@@ -50,23 +50,28 @@ class PessoasJdbc implements PessoasRepositorio {
         if (!seguimentos.segue(seguido, seguidor)) {
             return;
         }
-        // A ordem textual do UUID coincide com a do banco, incluindo o bit mais significativo.
-        boolean emOrdem = seguidor.toString().compareTo(seguido.toString()) < 0;
-        UUID primeiro = emOrdem ? seguidor : seguido;
-        UUID segundo = emOrdem ? seguido : seguidor;
+        var par = AmizadesJdbc.Par.de(seguidor, seguido);
+        UUID primeiro = par.primeiro();
+        UUID segundo = par.segundo();
         if (seguir) {
             ativarDm(primeiro, segundo);
-        } else {
-            var ids = jdbc.queryForList("select id from chat_conversa where dm_primeiro = ? and dm_segundo = ?",
-                    UUID.class, primeiro, segundo);
-            for (UUID id : ids) {
-                jdbc.update("update chat_conversa set dm_ativa = false where id = ?", id);
-                eventos.registrar(Evento.novo(DadosChat.DM_DESATIVADA, id, null));
-            }
+        } else if (!Boolean.TRUE.equals(jdbc.queryForObject("""
+                select exists (select 1 from amizade where primeiro = ? and segundo = ? and aceita)
+                """, Boolean.class, primeiro, segundo))) {
+            desativarDm(primeiro, segundo);
         }
     }
 
-    private void ativarDm(UUID primeiro, UUID segundo) {
+    void desativarDm(UUID primeiro, UUID segundo) {
+        var ids = jdbc.queryForList("select id from chat_conversa where dm_primeiro = ? and dm_segundo = ?",
+                UUID.class, primeiro, segundo);
+        for (UUID id : ids) {
+            jdbc.update("update chat_conversa set dm_ativa = false where id = ?", id);
+            eventos.registrar(Evento.novo(DadosChat.DM_DESATIVADA, id, null));
+        }
+    }
+
+    void ativarDm(UUID primeiro, UUID segundo) {
         UUID novoId = UUID.randomUUID();
         int inserida = jdbc.update("""
                 insert into chat_conversa (id, tipo, dm_primeiro, dm_segundo, dm_ativa)
@@ -89,11 +94,16 @@ class PessoasJdbc implements PessoasRepositorio {
         String seguida = """
                 exists (select 1 from seguimento s where s.seguidor_id = :ator and s.seguido_id = u.id)
                 """;
+        String amizade = """
+                    exists (select 1 from amizade a where a.aceita and
+                        ((a.primeiro = :ator and a.segundo = u.id) or (a.segundo = :ator and a.primeiro = u.id)))
+                """;
         String filtro = switch (lista) {
             case SEGUINDO -> seguida;
             case TODOS -> "not " + seguida;
-            case AMIGOS -> seguida + """
-                    and exists (select 1 from seguimento s where s.seguidor_id = u.id and s.seguido_id = :ator)
+            case AMIZADES -> amizade;
+            case AMIGOS -> amizade + " or (" + seguida + """
+                    and exists (select 1 from seguimento s where s.seguidor_id = u.id and s.seguido_id = :ator))
                     """;
         };
         return consultas.query("""
