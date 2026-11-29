@@ -4,9 +4,9 @@
       <i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i>
       Receitopédia
     </a>
-    <a class="nav-link" routerLink="/ranking" routerLinkActive="fw-semibold" ariaCurrentWhenActive="page">Ranking</a>
-    @if (sessao.usuario(); as usuario) {
-      <ul class="nav me-auto" aria-label="Receitas">
+    @let usuario = sessao.usuario();
+    <ul class="nav me-auto">
+      @if (usuario) {
         <li class="nav-item"><a class="nav-link" routerLink="/receitas" routerLinkActive="fw-semibold"
           [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Todas</a></li>
         <li class="nav-item"><a class="nav-link" routerLink="/minhas-receitas" routerLinkActive="fw-semibold"
@@ -15,11 +15,15 @@
           ariaCurrentWhenActive="page">Pessoas</a></li>
         <li class="nav-item"><a class="nav-link" routerLink="/mensagens" routerLinkActive="fw-semibold"
           ariaCurrentWhenActive="page">Mensagens</a></li>
-        @if (usuario.papel === 'ADMIN') {
-          <li class="nav-item"><a class="nav-link" routerLink="/categorias" routerLinkActive="fw-semibold"
-            ariaCurrentWhenActive="page">Categorias</a></li>
-        }
-      </ul>
+      }
+      <li class="nav-item"><a class="nav-link" routerLink="/ranking" routerLinkActive="fw-semibold"
+        ariaCurrentWhenActive="page">Ranking</a></li>
+      @if (usuario?.papel === 'ADMIN') {
+        <li class="nav-item"><a class="nav-link" routerLink="/categorias" routerLinkActive="fw-semibold"
+          ariaCurrentWhenActive="page">Categorias</a></li>
+      }
+    </ul>
+    @if (usuario) {
       <details class="menu-conta">
         <summary>{{ usuario.nomeUsuario }}</summary>
         <div class="menu-conta-opcoes">
