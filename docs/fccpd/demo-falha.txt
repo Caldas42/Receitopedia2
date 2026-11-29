@@ -1,0 +1,32 @@
+18:26:15 Interrompendo worker durante os envios
+ Container receitopedia-chat-teste-worker-1  Stopping
+ Container receitopedia-chat-teste-worker-1  Stopped
+18:26:18 Eventos na fila com worker parado: 11
+ Container receitopedia-chat-teste-postgres-1  Waiting
+ Container receitopedia-chat-teste-postgres-1  Healthy
+ Container receitopedia-chat-teste-worker-1  Starting
+ Container receitopedia-chat-teste-worker-1  Started
+18:26:19 worker reiniciado
+18:26:27 Enviadas=9 persistidas=9 entregues=9 duplicadas=0
+18:26:27 Interrompendo receitopedia durante os envios
+ Container receitopedia-chat-teste-receitopedia-1  Stopping
+ Container receitopedia-chat-teste-receitopedia-1  Stopped
+ Container receitopedia-chat-teste-postgres-1  Waiting
+ Container receitopedia-chat-teste-postgres-1  Healthy
+ Container receitopedia-chat-teste-receitopedia-1  Starting
+ Container receitopedia-chat-teste-receitopedia-1  Started
+18:26:33 receitopedia reiniciado
+18:26:33 Enviadas=9 persistidas=9 entregues=9 duplicadas=0
+18:26:35 Interrompendo rabbitmq durante os envios
+ Container receitopedia-chat-teste-rabbitmq-1  Stopping
+ Container receitopedia-chat-teste-rabbitmq-1  Stopped
+18:26:37 Eventos no outbox com broker parado: 8
+ Container receitopedia-chat-teste-rabbitmq-1  Starting
+ Container receitopedia-chat-teste-rabbitmq-1  Started
+18:26:38 rabbitmq reiniciado
+18:26:44 Enviadas=9 persistidas=9 entregues=9 duplicadas=0
+18:26:53 Um evento foi para a DLQ após o processamento falhar nas três tentativas.
+18:27:00 Eventos reenviados da DLQ: 1
+18:27:00 Enviadas=1 persistidas=1 entregues=1 duplicadas=0
+18:27:03 Enviadas=1 persistidas=1 entregues=1 duplicadas=0
+18:27:03 Redelivery confirmado sem duplicar a mensagem e o recibo.

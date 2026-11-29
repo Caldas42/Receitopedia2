@@ -1,0 +1,6 @@
+Execução de 29/11/2026 às 18:01 (UTC−03:00).
+Testes HTTP do chat executados com PostgreSQL 18.7 em banco isolado.
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.137 s -- in dev.pedrocaldas.receitopedia.dominio.comunicacao.RegrasChatTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.111 s -- in dev.pedrocaldas.receitopedia.apresentacao.comunicacao.ChatBuscaTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.57 s -- in dev.pedrocaldas.receitopedia.apresentacao.comunicacao.ChatHttpTest
+[INFO] BUILD SUCCESS
