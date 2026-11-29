@@ -56,12 +56,20 @@
     </div>
     <p class="my-1 text-break" style="white-space: pre-wrap">{{ comentario.texto }}</p>
     <div class="d-flex flex-wrap align-items-center gap-2">
-      @if (usuario() && usuario()?.id !== comentario.autorId) {
-        <button class="btn btn-sm btn-outline-secondary" type="button" [attr.aria-pressed]="comentario.curtido"
+      @if (usuario()) {
+        <button class="btn btn-sm btn-link text-body text-decoration-none d-inline-flex align-items-center gap-1"
+                type="button" [attr.aria-pressed]="comentario.curtido"
+                [attr.aria-label]="'Curtir comentário de ' + comentario.autor + '. Curtidas: ' + comentario.curtidas"
                 [disabled]="ocupado()" (click)="curtir(comentario)">
-          {{ comentario.curtido ? 'Remover curtida' : 'Curtir' }} ({{ comentario.curtidas }})
+          <i [class]="comentario.curtido ? 'bi bi-heart-fill text-danger' : 'bi bi-heart'" aria-hidden="true"></i>
+          <span>{{ comentario.curtidas }}</span>
         </button>
-      } @else { <span class="small">{{ comentario.curtidas }} curtidas</span> }
+      } @else {
+        <span class="small d-inline-flex align-items-center gap-1" [attr.aria-label]="'Curtidas: ' + comentario.curtidas">
+          <i class="bi bi-heart" aria-hidden="true"></i>
+          {{ comentario.curtidas }}
+        </span>
+      }
       @if (usuario() && !comentario.pai) {
         <button class="btn btn-sm btn-link" type="button" [disabled]="ocupado()" (click)="preparar(comentario, false)">Responder</button>
       }

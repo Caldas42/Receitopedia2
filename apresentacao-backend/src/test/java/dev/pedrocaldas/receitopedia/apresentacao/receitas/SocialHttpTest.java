@@ -182,7 +182,14 @@ class SocialHttpTest {
         assertThat(leitora.cliente.escrever(rota + "/" + raiz, PUT, Map.of("texto", "Receita ótima!"))
                 .getStatusCode()).isEqualTo(NO_CONTENT);
         String curtida = rota + "/" + raiz + "/curtida";
-        assertThat(leitora.cliente.escrever(curtida, POST, null).getStatusCode()).isEqualTo(FORBIDDEN);
+        assertThat(leitora.cliente.escrever(curtida, POST, null).getStatusCode()).isEqualTo(NO_CONTENT);
+        var curtidoPelaAutora = leitora.cliente.ler(rota).getBody().path("topicos").get(0).path("comentario");
+        assertThat(curtidoPelaAutora.path("curtidas").asInt()).isEqualTo(1);
+        assertThat(curtidoPelaAutora.path("curtido").asBoolean()).isTrue();
+        assertThat(leitora.cliente.escrever(curtida, POST, null).getStatusCode()).isEqualTo(NO_CONTENT);
+        var semCurtida = leitora.cliente.ler(rota).getBody().path("topicos").get(0).path("comentario");
+        assertThat(semCurtida.path("curtidas").asInt()).isZero();
+        assertThat(semCurtida.path("curtido").asBoolean()).isFalse();
         assertThat(autor.cliente.escrever(curtida, POST, null).getStatusCode()).isEqualTo(NO_CONTENT);
         assertThat(autor.cliente.escrever(curtida, POST, null).getStatusCode()).isEqualTo(NO_CONTENT);
         assertThat(autor.cliente.escrever(curtida, POST, null).getStatusCode()).isEqualTo(NO_CONTENT);

@@ -108,9 +108,7 @@ public class ComentariosJdbc implements Comentarios {
     @Transactional
     public void curtir(UUID receita, UUID ator, UUID id) {
         acesso.exigir(receita, ator, true);
-        if (ator.equals(comentario(receita, id).autor())) {
-            throw new OperacaoProibida("Você não pode curtir seu próprio comentário.");
-        }
+        comentario(receita, id);
         if (jdbc.update("delete from receita_comentario_curtida where comentario_id = ? and usuario_id = ?",
                 id, ator) == 0) {
             jdbc.update("insert into receita_comentario_curtida (comentario_id, usuario_id) values (?, ?)", id, ator);
