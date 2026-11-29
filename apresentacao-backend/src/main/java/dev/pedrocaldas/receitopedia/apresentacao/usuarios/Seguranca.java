@@ -58,7 +58,7 @@ class Seguranca {
                         (requisicao, resposta, erro) -> resposta.setStatus(SC_UNAUTHORIZED)))
                 .authorizeHttpRequests(acesso -> acesso
                         .requestMatchers("/backend/sessao", "/backend/receitas/minhas", "/backend/chat/**", "/backend/pessoas", "/backend/pessoas/**").authenticated()
-                        .requestMatchers("/backend/social/amizades/**", "/backend/social/compartilhamentos/**",
+                        .requestMatchers("/backend/social/compartilhamentos/**",
                                 "/backend/social/minhas-avaliacoes").authenticated()
                         .requestMatchers(HttpMethod.POST, "/backend/social/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/backend/social/**").authenticated()

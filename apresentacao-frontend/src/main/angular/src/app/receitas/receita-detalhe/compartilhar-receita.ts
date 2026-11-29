@@ -16,7 +16,7 @@ import { SocialApi } from '../social-api';
       @if (aberto()) {
         <form (ngSubmit)="enviar(dialog)">
           <h2 class="h5">Enviar por mensagem</h2>
-          <app-seletor-amigos [confirmados]="true" [(selecionados)]="selecionados" [desativado]="enviando()" />
+          <app-seletor-amigos [mostrarAoAbrir]="true" [(selecionados)]="selecionados" [desativado]="enviando()" />
           <label class="form-label d-block mt-3">Mensagem opcional
             <textarea class="form-control" name="mensagem" maxlength="200" rows="2"
                       [(ngModel)]="mensagem" [disabled]="enviando()"></textarea>

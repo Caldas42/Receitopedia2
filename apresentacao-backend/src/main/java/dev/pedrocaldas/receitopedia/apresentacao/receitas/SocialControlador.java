@@ -16,36 +16,21 @@ import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConflitoMensagem;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.OperacaoProibida;
 import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.Compartilhamentos;
-import dev.pedrocaldas.receitopedia.aplicacao.pessoas.Amizades;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.Avaliacoes;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.Comentarios;
 
 @RestController
 @RequestMapping("/backend/social")
 class SocialControlador {
-    private final Amizades amizades;
     private final Compartilhamentos compartilhamentos;
     private final Comentarios comentarios;
     private final Avaliacoes avaliacoes;
 
-    SocialControlador(Amizades amizades, Compartilhamentos compartilhamentos,
+    SocialControlador(Compartilhamentos compartilhamentos,
             Comentarios comentarios, Avaliacoes avaliacoes) {
-        this.amizades = amizades;
         this.compartilhamentos = compartilhamentos;
         this.comentarios = comentarios;
         this.avaliacoes = avaliacoes;
-    }
-
-    @GetMapping("/amizades")
-    List<Amizades.Vinculo> amizades(@AuthenticationPrincipal UsuarioPrincipal ator) {
-        return amizades.listar(ator.id());
-    }
-
-    @PutMapping("/amizades/{alvo}/{acao}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void amizade(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID alvo,
-            @PathVariable Amizades.Acao acao) {
-        amizades.alterar(ator.id(), alvo, acao);
     }
 
     record Envio(List<UUID> destinatarios, String mensagem) {}

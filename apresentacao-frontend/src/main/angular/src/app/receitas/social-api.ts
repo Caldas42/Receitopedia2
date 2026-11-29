@@ -2,13 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-export interface Vinculo {
-  id: string;
-  nome: string;
-  estado: 'AMIGO' | 'ENVIADA' | 'RECEBIDA';
-}
-
-export type AcaoAmizade = 'SOLICITAR' | 'ACEITAR' | 'RECUSAR' | 'DESFAZER';
 export type AcaoCompartilhamento = 'VER' | 'REMOVER' | 'REVOGAR';
 export type Ordem = 'RECENTES' | 'CURTIDOS';
 export type Periodo = 'TODO' | 'MES' | 'ANO';
@@ -45,14 +38,6 @@ const raiz = '/backend/social';
 @Injectable({ providedIn: 'root' })
 export class SocialApi {
   private readonly http = inject(HttpClient);
-
-  amizades() {
-    return firstValueFrom(this.http.get<Vinculo[]>(raiz + '/amizades'));
-  }
-
-  amizade(alvo: string, acao: AcaoAmizade) {
-    return firstValueFrom(this.http.put<void>(`${raiz}/amizades/${alvo}/${acao}`, null));
-  }
 
   compartilhar(id: string, destinatarios: string[], mensagem: string) {
     return firstValueFrom(this.http.post<{ destinatario: string; erro: string | null }[]>(

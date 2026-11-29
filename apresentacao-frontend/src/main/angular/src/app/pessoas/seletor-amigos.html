@@ -4,7 +4,7 @@
          [value]="busca()" [disabled]="desativado() || selecionados().length >= limite()"
          (input)="digitar(entrada.value)" (keydown.enter)="$event.preventDefault()" />
 </label>
-@if (confirmados() || busca().trim()) {
+@if (mostrarAoAbrir() || busca().trim()) {
   @if (carregando()) {
     <p class="small text-secondary" role="status">Buscando amigos…</p>
   } @else if (falha()) {

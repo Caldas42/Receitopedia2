@@ -13,7 +13,7 @@ export class SeletorAmigos {
   private readonly entrada = viewChild<ElementRef<HTMLInputElement>>('entrada');
   private readonly consultas = new Subject<string>();
   private geracao = 0;
-  readonly confirmados = input(false);
+  readonly mostrarAoAbrir = input(false);
   readonly membros = input<readonly string[]>([]);
   readonly limite = input(255);
   readonly desativado = input(false);
@@ -26,7 +26,7 @@ export class SeletorAmigos {
 
   constructor() {
     this.consultas.pipe(debounceTime(200), takeUntilDestroyed(this.destroy)).subscribe((texto) => {
-      if (texto || this.confirmados()) {
+      if (texto || this.mostrarAoAbrir()) {
         void this.consultar('');
       }
     });
@@ -34,7 +34,7 @@ export class SeletorAmigos {
   }
 
   ngOnInit() {
-    if (this.confirmados()) {
+    if (this.mostrarAoAbrir()) {
       void this.consultar('');
     }
   }
@@ -54,7 +54,7 @@ export class SeletorAmigos {
     this.carregando.set(true);
     this.falha.set(false);
     try {
-      const pagina = await this.api.listar(this.confirmados() ? 'AMIZADES' : 'AMIGOS', this.busca().trim(), cursor);
+      const pagina = await this.api.listar('AMIGOS', this.busca().trim(), cursor);
       if (geracao === this.geracao) {
         this.resultados.update((atuais) => cursor ? [...atuais, ...pagina.pessoas] : pagina.pessoas);
         this.proximo.set(pagina.proximo);

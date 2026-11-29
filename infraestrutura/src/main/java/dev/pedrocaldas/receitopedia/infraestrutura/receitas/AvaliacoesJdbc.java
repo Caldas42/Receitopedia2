@@ -104,10 +104,7 @@ public class AvaliacoesJdbc implements Avaliacoes {
 
     public List<Avaliacao> minhas(UUID ator) {
         return jdbc.query("""
-                select r.id, case when not r.privada or exists (
-                    select 1 from receita_compartilhada c where c.receita_id = r.id and c.remetente = r.dono_id
-                    and c.destinatario = a.usuario_id and c.ativo and not c.removido
-                ) then r.titulo end, a.nota, a.avaliada_em
+                select r.id, case when not r.privada then r.titulo end, a.nota, a.avaliada_em
                 from receita_avaliacao a join receita r on r.id = a.receita_id
                 where a.usuario_id = ? order by a.avaliada_em desc, r.id
                 """, (rs, i) -> new Avaliacao(rs.getObject(1, UUID.class), rs.getString(2), rs.getInt(3),

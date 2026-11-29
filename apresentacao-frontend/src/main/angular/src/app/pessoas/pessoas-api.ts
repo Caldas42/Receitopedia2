@@ -8,7 +8,7 @@ export interface Pessoa {
   cursor: string;
 }
 
-export type ListaPessoas = 'SEGUINDO' | 'TODOS' | 'AMIGOS' | 'AMIZADES';
+export type ListaPessoas = 'SEGUINDO' | 'TODOS' | 'AMIGOS';
 
 export interface PaginaPessoas {
   pessoas: Pessoa[];

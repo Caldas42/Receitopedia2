@@ -46,29 +46,7 @@ class SocialHttpTest {
     private List<ProcessadorEvento> processadores;
 
     @Test
-    void amizadeControlaConvitesEListaConfirmada() {
-        var a = conta();
-        var b = conta();
-        assertThat(a.cliente.escrever(convite(a, "SOLICITAR"), PUT, null).getStatusCode()).isEqualTo(BAD_REQUEST);
-        assertThat(a.cliente.escrever(SOCIAL + "/amizades/" + UUID.randomUUID() + "/SOLICITAR", PUT, null)
-                .getStatusCode()).isEqualTo(NOT_FOUND);
-        acao(a, b, "SOLICITAR");
-        assertThat(b.cliente.escrever(convite(a, "SOLICITAR"), PUT, null).getStatusCode()).isEqualTo(CONFLICT);
-        assertThat(a.cliente.escrever(convite(b, "ACEITAR"), PUT, null).getStatusCode()).isEqualTo(CONFLICT);
-        assertThat(b.cliente.ler(SOCIAL + "/amizades").getBody().get(0).path("estado").asText()).isEqualTo("RECEBIDA");
-        assertThat(a.cliente.ler("/backend/pessoas?lista=AMIZADES").getBody().path("pessoas")).isEmpty();
-        acao(b, a, "RECUSAR");
-        assertThat(b.cliente.ler(SOCIAL + "/amizades").getBody()).isEmpty();
-        amigos(b, a);
-        assertThat(a.cliente.ler("/backend/pessoas?lista=AMIZADES").getBody().path("pessoas").get(0).path("id").asText())
-                .isEqualTo(b.id);
-        assertThat(b.cliente.ler(CONVERSAS).getBody()).hasSize(1);
-        acao(a, b, "DESFAZER");
-        assertThat(a.cliente.ler(CONVERSAS).getBody()).isEmpty();
-    }
-
-    @Test
-    void compartilhaEmDmComResultadoIndividualEControlaAcessoPrivado() {
+    void compartilhaComSeguimentoMutuoEPreservaHistorico() {
         var autor = conta();
         var amiga = conta();
         var outra = conta();
@@ -78,14 +56,15 @@ class SocialHttpTest {
         amigos(amiga, outra);
         assertThat(autor.cliente.escrever("/backend/pessoas/" + seguidor.id + "/seguimento", PUT, null)
                 .getStatusCode()).isEqualTo(NO_CONTENT);
-        assertThat(seguidor.cliente.escrever("/backend/pessoas/" + autor.id + "/seguimento", PUT, null)
-                .getStatusCode()).isEqualTo(NO_CONTENT);
         String receita = receita(autor, true);
         String detalhe = RECEITAS + "/" + receita;
         String rota = SOCIAL + "/receitas/" + receita;
         assertThat(seguidor.cliente.ler(detalhe).getStatusCode()).isEqualTo(NOT_FOUND);
-        assertThat(new ClienteReceitopedia(porta).ler(RECEITAS).getBody())
-                .noneMatch(item -> item.path("id").asText().equals(receita));
+        assertThat(autor.cliente.escrever(rota + "/compartilhamentos", POST,
+                Map.of("destinatarios", List.of(amiga.id))).getStatusCode()).isEqualTo(FORBIDDEN);
+        receita = receita(autor, false);
+        detalhe = RECEITAS + "/" + receita;
+        rota = SOCIAL + "/receitas/" + receita;
 
         var envio = autor.cliente.escrever(rota + "/compartilhamentos", POST,
                 Map.of("destinatarios", List.of(amiga.id, outra.id, seguidor.id, autor.id, UUID.randomUUID()),
@@ -100,11 +79,6 @@ class SocialHttpTest {
         var duplicado = autor.cliente.escrever(rota + "/compartilhamentos", POST, Map.of("destinatarios", List.of(amiga.id)));
         assertThat(duplicado.getBody().get(0).path("erro").asText()).contains("já foi compartilhada");
         assertThat(amiga.cliente.ler(detalhe).getStatusCode()).isEqualTo(OK);
-        assertThat(amiga.cliente.escrever(rota + "/compartilhamentos", POST, Map.of("destinatarios", List.of(outra.id)))
-                .getStatusCode()).isEqualTo(FORBIDDEN);
-        assertThat(amiga.cliente.escrever(rota + "/comentarios", POST, Map.of("texto", "Receita privada"))
-                .getStatusCode()).isEqualTo(CREATED);
-        assertThat(amiga.cliente.escrever(rota + "/avaliacoes", PUT, Map.of("nota", 4)).getStatusCode()).isEqualTo(NO_CONTENT);
 
         String conversa = autor.cliente.ler(CONVERSAS).getBody().valueStream()
                 .filter(item -> item.path("outroId").asText().equals(amiga.id))
@@ -128,18 +102,21 @@ class SocialHttpTest {
         assertThat(amiga.cliente.escrever(operacao + "/REMOVER", PUT, null).getStatusCode()).isEqualTo(NO_CONTENT);
         assertThat(amiga.cliente.ler(dm).getBody()).isEmpty();
         assertThat(autor.cliente.ler(dm).getBody()).hasSize(1);
-        assertThat(amiga.cliente.ler(detalhe).getStatusCode()).isEqualTo(NOT_FOUND);
-        assertThat(amiga.cliente.ler(rota + "/comentarios").getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(amiga.cliente.ler(detalhe).getStatusCode()).isEqualTo(OK);
         assertThat(autor.cliente.escrever(operacao + "/REVOGAR", PUT, null).getStatusCode()).isEqualTo(NO_CONTENT);
         assertThat(autor.cliente.escrever(rota + "/compartilhamentos", POST, Map.of("destinatarios", List.of(amiga.id)))
                 .getBody().get(0).path("erro").isNull()).isTrue();
         String novoId = autor.cliente.ler(dm).getBody().get(0).path("id").asText();
         assertThat(autor.cliente.escrever(SOCIAL + "/compartilhamentos/" + novoId + "/REVOGAR", PUT, null)
                 .getStatusCode()).isEqualTo(NO_CONTENT);
-        assertThat(amiga.cliente.ler(detalhe).getStatusCode()).isEqualTo(NOT_FOUND);
-        acao(outra, autor, "DESFAZER");
-        assertThat(outra.cliente.ler(detalhe).getStatusCode()).isEqualTo(NOT_FOUND);
-        assertThat(outra.cliente.ler(rota + "/avaliacoes").getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(amiga.cliente.ler(detalhe).getStatusCode()).isEqualTo(OK);
+        assertThat(amiga.cliente.escrever("/backend/pessoas/" + autor.id + "/seguimento", DELETE, null)
+                .getStatusCode()).isEqualTo(NO_CONTENT);
+        assertThat(amiga.cliente.ler(dm).getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(autor.cliente.escrever(rota + "/compartilhamentos", POST,
+                Map.of("destinatarios", List.of(amiga.id))).getBody().get(0).path("erro").isTextual()).isTrue();
+        seguir(amiga, autor);
+        assertThat(autor.cliente.ler(dm).getBody()).hasSize(2);
     }
 
     @Test
@@ -259,16 +236,13 @@ class SocialHttpTest {
     }
 
     private void amigos(Conta autor, Conta destinatario) {
-        acao(autor, destinatario, "SOLICITAR");
-        acao(destinatario, autor, "ACEITAR");
+        seguir(autor, destinatario);
+        seguir(destinatario, autor);
     }
 
-    private void acao(Conta ator, Conta alvo, String acao) {
-        assertThat(ator.cliente.escrever(convite(alvo, acao), PUT, null).getStatusCode()).isEqualTo(NO_CONTENT);
-    }
-
-    private String convite(Conta alvo, String acao) {
-        return SOCIAL + "/amizades/" + alvo.id + "/" + acao;
+    private void seguir(Conta ator, Conta alvo) {
+        assertThat(ator.cliente.escrever("/backend/pessoas/" + alvo.id + "/seguimento", PUT, null)
+                .getStatusCode()).isEqualTo(NO_CONTENT);
     }
 
     private Conta conta() {

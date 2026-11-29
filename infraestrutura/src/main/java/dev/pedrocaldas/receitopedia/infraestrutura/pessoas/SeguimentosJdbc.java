@@ -44,15 +44,23 @@ public class SeguimentosJdbc {
                 """, Boolean.class, seguidor, seguido));
     }
 
+    public boolean amigos(UUID primeira, UUID segunda) {
+        return segue(primeira, segunda) && segue(segunda, primeira);
+    }
+
+    public record Par(UUID primeiro, UUID segundo) {
+        public static Par de(UUID a, UUID b) {
+            return a.toString().compareTo(b.toString()) < 0 ? new Par(a, b) : new Par(b, a);
+        }
+    }
+
     public void exigirAmigos(UUID ator, Collection<UUID> convidados) {
         if (convidados.isEmpty()) {
             return;
         }
         Long amigos = consultas.queryForObject("""
                 select count(*) from usuario u where u.id in (:ids) and (
-                    exists (select 1 from amizade a where a.aceita and
-                        ((a.primeiro = :ator and a.segundo = u.id) or (a.segundo = :ator and a.primeiro = u.id)))
-                    or exists (select 1 from seguimento ida join seguimento volta
+                    exists (select 1 from seguimento ida join seguimento volta
                         on volta.seguidor_id = ida.seguido_id and volta.seguido_id = ida.seguidor_id
                         where ida.seguidor_id = :ator and ida.seguido_id = u.id)
                 )

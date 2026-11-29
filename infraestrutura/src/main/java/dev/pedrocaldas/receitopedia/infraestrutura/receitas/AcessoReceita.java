@@ -26,15 +26,7 @@ public class AcessoReceita implements AcessoReceitas {
 
     public Registro exigir(UUID receita, UUID ator, boolean travar) {
         var registro = buscar(receita, travar);
-        if (!registro.privada() || ator != null && ator.equals(registro.dono())) {
-            return registro;
-        }
-        if (ator == null || !Boolean.TRUE.equals(jdbc.queryForObject("""
-                select exists (select 1 from receita_compartilhada c join amizade a on a.aceita and
-                    ((a.primeiro = c.remetente and a.segundo = c.destinatario)
-                    or (a.segundo = c.remetente and a.primeiro = c.destinatario))
-                    where c.receita_id = ? and c.destinatario = ? and c.remetente = ? and c.ativo and not c.removido)
-                """, Boolean.class, receita, ator, registro.dono()))) {
+        if (registro.privada() && !java.util.Objects.equals(ator, registro.dono())) {
             throw new ReceitaNaoEncontrada();
         }
         return registro;

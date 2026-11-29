@@ -35,7 +35,7 @@
     @if (receitaAtual.dados.privada) {
       <p class="text-secondary">Receita privada</p>
     }
-    @if (sessao.usuario() && (!receitaAtual.dados.privada || receitaAtual.dono?.id === sessao.usuario()?.id)) {
+    @if (sessao.usuario() && !receitaAtual.dados.privada) {
       <div class="mb-3"><app-compartilhar-receita [receita]="receitaAtual.id" /></div>
     }
     @if (falhaCompartilhamento()) {

@@ -15,7 +15,6 @@ import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.RegistroEventos;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.OperacaoProibida;
-import dev.pedrocaldas.receitopedia.infraestrutura.pessoas.AmizadesJdbc;
 import dev.pedrocaldas.receitopedia.infraestrutura.pessoas.SeguimentosJdbc;
 import dev.pedrocaldas.receitopedia.infraestrutura.receitas.AcessoReceita;
 
@@ -24,17 +23,15 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transacoes;
     private final SeguimentosJdbc seguimentos;
-    private final AmizadesJdbc amizades;
     private final AcessoReceita acesso;
     private final ChatServico chat;
     private final RegistroEventos eventos;
 
     CompartilhamentosJdbc(JdbcTemplate jdbc, TransactionTemplate transacoes, SeguimentosJdbc seguimentos,
-            AmizadesJdbc amizades, AcessoReceita acesso, ChatServico chat, RegistroEventos eventos) {
+            AcessoReceita acesso, ChatServico chat, RegistroEventos eventos) {
         this.jdbc = jdbc;
         this.transacoes = transacoes;
         this.seguimentos = seguimentos;
-        this.amizades = amizades;
         this.acesso = acesso;
         this.chat = chat;
         this.eventos = eventos;
@@ -56,9 +53,9 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
     }
 
     private void validarReceita(UUID receita, UUID ator, boolean travar) {
-        var registro = acesso.buscar(receita, travar);
-        if (registro.privada() && !ator.equals(registro.dono())) {
-            throw new OperacaoProibida("Apenas o autor pode compartilhar uma receita privada.");
+        var registro = acesso.exigir(receita, ator, travar);
+        if (registro.privada()) {
+            throw new OperacaoProibida("Receitas privadas só podem ser vistas pelo autor.");
         }
     }
 
@@ -71,7 +68,7 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
         } catch (ConversaIndisponivel erro) {
             return new Resultado(alvo, "Usuário indisponível.");
         }
-        if (!amizades.amigos(ator, alvo)) {
+        if (!seguimentos.amigos(ator, alvo)) {
             return new Resultado(alvo, "O destinatário precisa ser seu amigo.");
         }
         validarReceita(receita, ator, true);
@@ -81,7 +78,7 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
                 """, Boolean.class, receita, ator, alvo))) {
             return new Resultado(alvo, "A receita já foi compartilhada com este amigo.");
         }
-        var par = AmizadesJdbc.Par.de(ator, alvo);
+        var par = SeguimentosJdbc.Par.de(ator, alvo);
         var conversa = jdbc.queryForObject("""
                 select id from chat_conversa where dm_primeiro = ? and dm_segundo = ?
                 """, UUID.class, par.primeiro(), par.segundo());

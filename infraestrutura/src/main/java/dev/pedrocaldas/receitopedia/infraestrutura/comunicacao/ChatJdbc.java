@@ -47,15 +47,15 @@ import jakarta.persistence.PersistenceContext;
 @Repository
 class ChatJdbc implements ConversasRepositorio {
     private static final String MENSAGENS = """
-            select m.*, u.nome_usuario, s.mensagem_id as compartilhamento, s.receita_id, s.ativo,
-                s.visto, case when not r.privada or r.dono_id = s.remetente then r.titulo end as receita_titulo,
+            select m.*, u.nome_usuario, s.mensagem_id as compartilhamento, r.id as receita_id, s.ativo,
+                s.visto, r.titulo as receita_titulo,
                 exists (select 1 from chat_membro p
                     where p.conversa_id = m.conversa_id and p.ativo and p.usuario_id <> m.autor_id
                       and not exists (select 1 from chat_recibo r
                         where r.mensagem_id = m.id and r.usuario_id = p.usuario_id and r.lida_em is not null)) as leitura_pendente
             from chat_mensagem m join usuario u on u.id = m.autor_id
             left join receita_compartilhada s on s.mensagem_id = m.id
-            left join receita r on r.id = s.receita_id
+            left join receita r on r.id = s.receita_id and not r.privada
             """;
 
     private final JdbcTemplate jdbc;
