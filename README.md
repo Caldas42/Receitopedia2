@@ -9,7 +9,10 @@ Para efetuar o build do projeto, execute o comando:
 `mvn clean install`
 
 A máquina onde o build será executado precisar conter:
-- LISTA DO QUE PRECISA CONTER (ex.: Docker)
+- JDK 17 para compilar o código Java.
+- Apache Maven para executar `mvn clean install`.
+- Node.js e npm para instalar as dependências e compilar o front-end Angular.
+- Docker instalado e em execução para gerar a imagem da aplicação.
 
 ## Execução
 
