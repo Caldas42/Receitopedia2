@@ -1,5 +1,5 @@
 Domain Receitopedia {
-    domainVisionStatement = "Compartilhar e descobrir receitas, seguir pessoas e conversar com amigos."
+    domainVisionStatement = "Publicar, descobrir, comentar, avaliar e compartilhar receitas, seguir pessoas e conversar com amigos."
 
     Subdomain CadastroEAutenticacao {
         type = GENERIC_SUBDOMAIN
@@ -8,17 +8,22 @@ Domain Receitopedia {
 
     Subdomain GerenciamentoDeReceitas {
         type = CORE_DOMAIN
-        domainVisionStatement = "Publicar receitas com autoria, fotos e categorias e encontrar receitas por título, categoria ou autor."
+        domainVisionStatement = "Publicar receitas com autoria, fotos, categorias e controle de visibilidade. Encontrar receitas por título, categoria ou autor."
+    }
+
+    Subdomain InteracoesComReceitas {
+        type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Comentar, responder, curtir comentários e avaliar receitas. Descobrir receitas bem avaliadas no ranking."
     }
 
     Subdomain RelacionamentosEntrePessoas {
         type = SUPPORTING_DOMAIN
-        domainVisionStatement = "Encontrar e seguir pessoas. Duas pessoas são amigas quando se seguem mutuamente."
+        domainVisionStatement = "Encontrar perfis, seguir pessoas e aprovar solicitações de seguimento em perfis privados. Duas pessoas são amigas quando se seguem mutuamente."
     }
 
     Subdomain MensagensEConversas {
         type = SUPPORTING_DOMAIN
-        domainVisionStatement = "Trocar mensagens diretas entre amigos e conversar em grupos com histórico e registros de leitura."
+        domainVisionStatement = "Conversar em grupos, trocar mensagens diretas entre amigos e compartilhar receitas nas conversas diretas, com histórico e registros de leitura."
     }
 }
 
@@ -27,13 +32,19 @@ ContextMap ReceitopediaAtual {
     state = AS_IS
     contains Contas, Receitas, Pessoas, Comunicacao
 
-    Contas [U] -> [D] Receitas : AutoriaDasReceitas
+    Contas [U] -> [D] Receitas : IdentidadeDasInteracoesComReceitas
     Contas [U] -> [D] Pessoas : IdentidadeDasPessoas
     Contas [U] -> [D] Comunicacao : IdentidadeDosParticipantes
 
     // A alteração da amizade e a criação ou ativação da DM ocorrem na mesma transação.
     // Na criação ou ampliação de um grupo, Comunicação consulta os amigos de quem convida.
     Pessoas [U] -> [D] Comunicacao : AmizadeNasConversas
+
+    // A privacidade do perfil e os seguimentos determinam a visibilidade das receitas públicas de seu dono.
+    Pessoas [U] -> [D] Receitas : VisibilidadeDasReceitas
+
+    // A Comunicação usa a identidade da receita, suas regras de acesso e a foto principal na prévia da DM.
+    Receitas [U] -> [D] Comunicacao : ReceitasCompartilhadas
 }
 
 BoundedContext Contas implements CadastroEAutenticacao {
@@ -57,10 +68,12 @@ BoundedContext Contas implements CadastroEAutenticacao {
     }
 }
 
-BoundedContext Receitas implements GerenciamentoDeReceitas {
+BoundedContext Receitas implements GerenciamentoDeReceitas, InteracoesComReceitas {
     Aggregate GerenciamentoDeReceitas {
         responsibilities = "Exigir título, ingredientes e etapas de preparo. Só o autor pode editar ou remover.",
-            "Manter até cinco fotos em ordem, com a principal na primeira posição, e até cinco categorias sem repetição."
+            "Manter até cinco fotos em ordem, com a principal na primeira posição, e até cinco categorias sem repetição.",
+            "Receitas privadas aparecem em Minhas Receitas. Só o autor pode consultar o detalhe e as fotos.",
+            "Receitas públicas de um perfil privado ficam disponíveis ao dono e a quem o segue."
 
         Entity Receita {
             aggregateRoot
@@ -81,6 +94,7 @@ BoundedContext Receitas implements GerenciamentoDeReceitas {
             List<String> ingredientes notEmpty
             List<String> etapas notEmpty
             -TempoPreparo tempoPreparo nullable
+            boolean privada
         }
 
         ValueObject AutorReceita {
@@ -120,11 +134,98 @@ BoundedContext Receitas implements GerenciamentoDeReceitas {
             long posicao
         }
     }
+
+    Aggregate ComentariosDeReceitas {
+        responsibilities = "Comentários e respostas exigem texto de até 500 caracteres. Uma resposta pertence à mesma receita e tem como pai um comentário principal.",
+            "Só o autor edita seu comentário. O autor do comentário ou o dono da receita pode excluí-lo. A exclusão de um comentário principal também exclui suas respostas.",
+            "Cada usuário pode curtir ou descurtir um comentário, inclusive o próprio. A listagem permite ordenar por data ou pelo total de curtidas."
+
+        Entity Comentario {
+            aggregateRoot
+
+            UUID id key
+            UUID receitaId
+            UUID autorId
+            UUID paiId nullable
+            String texto notBlank
+            Instant criadoEm
+            Instant editadoEm nullable
+            -List<CurtidaComentario> curtidas
+        }
+
+        Entity CurtidaComentario {
+            "O identificador do comentário e o do usuário formam um par único."
+            UUID usuarioId key
+        }
+    }
+
+    Aggregate AvaliacoesDeReceitas {
+        responsibilities = "Registrar uma nota inteira de 1 a 5 por receita e usuário. O usuário pode alterar ou remover sua avaliação. A receita precisa estar acessível a quem avalia e o autor não pode avaliar a própria receita.",
+            "Calcular média, total e distribuição por nota, além da nota do usuário da sessão.",
+            "Incluir no ranking receitas públicas visíveis ao visitante com pelo menos três avaliações no período escolhido. Ordenar por média decrescente, total de avaliações decrescente e identificador da receita."
+
+        Entity AvaliacaoReceita {
+            aggregateRoot
+
+            UUID receitaId key
+            UUID usuarioId key
+            int nota
+            "A data da avaliação é atualizada ao alterar a nota."
+            Instant avaliadaEm
+        }
+
+        ValueObject ResumoAvaliacao {
+            BigDecimal media nullable
+            long total
+            "Quantidade de avaliações para cada nota de 1 a 5, nessa ordem."
+            List<Long> distribuicao
+            Integer minhaNota nullable
+        }
+
+        ValueObject ItemRanking {
+            UUID receitaId
+            String titulo
+            BigDecimal media
+            long total
+        }
+
+        enum PeriodoRanking {
+            MES, ANO, TODO
+        }
+    }
 }
 
 BoundedContext Pessoas implements RelacionamentosEntrePessoas {
+    Aggregate Perfis {
+        responsibilities = "Encontrar perfis pelo nome de usuário. Só o dono pode definir o próprio perfil como público ou privado.",
+            "O perfil privado mostra o nome e a indicação de privacidade nas buscas. O dono e quem o segue podem consultar suas receitas públicas."
+
+        Entity Perfil {
+            aggregateRoot
+
+            "Usa a mesma identidade do usuário em Contas."
+            UUID usuarioId key
+            String nomeUsuario
+            "Começa público."
+            boolean privado
+        }
+    }
+
+    Aggregate SolicitacoesDeSeguimento {
+        responsibilities = "Solicitar seguimento a um perfil privado cria um pedido pendente por par, sem conceder acesso.",
+            "O dono do perfil pode aceitar ou recusar. Aceitar cria o seguimento. O solicitante pode cancelar o pedido pendente."
+
+        Entity SolicitacaoSeguimento {
+            aggregateRoot
+
+            UUID solicitanteId key
+            UUID destinoId key
+        }
+    }
+
     Aggregate Seguimentos {
         responsibilities = "Cada seguimento tem uma direção. Seguidor e seguido são usuários distintos e formam um par único.",
+            "O seguimento é imediato para perfis públicos. Para perfis privados, começa após a aprovação do pedido.",
             "Seguir e deixar de seguir são idempotentes. A amizade é derivada de dois seguimentos recíprocos."
 
         Entity Seguimento {
@@ -191,7 +292,7 @@ BoundedContext Comunicacao implements MensagensEConversas {
             UUID conversaId
         }
 
-        "Evento conversa.alterada, usado para notificar alterações como leitura, edição e mudanças de membros."
+        "Evento conversa.alterada, usado para notificar leitura, edição, exclusão, abertura da receita compartilhada e mudanças de membros."
         DomainEvent ConversaAlterada {
             UUID conversaId
             UUID usuarioAfetadoId nullable
@@ -199,9 +300,12 @@ BoundedContext Comunicacao implements MensagensEConversas {
     }
 
     Aggregate Mensagens {
-        responsibilities = "Participantes ativos enviam mensagens com até 2.000 caracteres e até quatro imagens. É preciso informar texto ou imagem.",
+        responsibilities = "Participantes ativos enviam mensagens com até 2.000 caracteres e até quatro imagens. É preciso informar texto, imagem ou receita compartilhada.",
             "A sequência é única por conversa. Só o autor pode editar ou apagar em até 15 minutos. O apagamento é lógico.",
-            "Uma mensagem processada fica entregue. Ela fica lida quando todos os outros membros ativos registram a leitura."
+            "Uma mensagem processada fica entregue. Ela fica lida quando todos os outros membros ativos registram a leitura.",
+            "Somente amigos em uma DM sem bloqueio podem compartilhar uma receita pública que ambos possam acessar. O texto inicial do compartilhamento é opcional e tem até 200 caracteres.",
+            "Repetir o envio com o mesmo identificador reaproveita a mensagem para o mesmo destinatário. A receita pode ser enviada novamente depois que a mensagem anterior for apagada.",
+            "Editar o texto enviado com a receita ou apagar o compartilhamento usa as regras da mensagem. Abrir a receita registra a visualização do destinatário."
 
         Entity Mensagem {
             aggregateRoot
@@ -220,6 +324,16 @@ BoundedContext Comunicacao implements MensagensEConversas {
             -EstadoMensagem estado transient
             -List<AnexoMensagem> anexos
             -List<ReciboMensagem> recibos
+            -ReceitaCompartilhada compartilhamento nullable
+        }
+
+        Entity ReceitaCompartilhada {
+            UUID mensagemId key
+            "A referência pode ficar vazia se a receita for removida. O título, o link e a foto principal só aparecem quando a mensagem e a receita estão acessíveis."
+            UUID receitaId nullable
+            UUID remetenteId
+            UUID destinatarioId
+            boolean visto
         }
 
         Entity AnexoMensagem {
@@ -242,7 +356,7 @@ BoundedContext Comunicacao implements MensagensEConversas {
             ENVIADA, ENTREGUE, LIDA
         }
 
-        "Evento mensagem.enviada, registrado na mesma transação que grava a mensagem."
+        "Evento mensagem.enviada, registrado no outbox na mesma transação que grava a mensagem e, quando houver, a receita compartilhada. O fluxo do RabbitMQ também processa compartilhamentos."
         DomainEvent MensagemEnviada {
             UUID conversaId
             UUID mensagemId
