@@ -6,16 +6,14 @@
     </a>
     @let usuario = sessao.usuario();
     <ul class="nav me-auto">
-      @if (usuario) {
-        <li class="nav-item"><a class="nav-link" routerLink="/receitas" routerLinkActive="fw-semibold"
-          [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Todas</a></li>
-        <li class="nav-item"><a class="nav-link" routerLink="/minhas-receitas" routerLinkActive="fw-semibold"
-          ariaCurrentWhenActive="page">Minhas Receitas</a></li>
-        <li class="nav-item"><a class="nav-link" routerLink="/pessoas" routerLinkActive="fw-semibold"
-          ariaCurrentWhenActive="page">Pessoas</a></li>
-        <li class="nav-item"><a class="nav-link" routerLink="/mensagens" routerLinkActive="fw-semibold"
-          ariaCurrentWhenActive="page">Mensagens</a></li>
-      }
+      <li class="nav-item"><a class="nav-link" routerLink="/receitas" routerLinkActive="fw-semibold"
+        [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Todas</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/minhas-receitas" routerLinkActive="fw-semibold"
+        ariaCurrentWhenActive="page">Minhas Receitas</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/pessoas" routerLinkActive="fw-semibold"
+        ariaCurrentWhenActive="page">Pessoas</a></li>
+      <li class="nav-item"><a class="nav-link" routerLink="/mensagens" routerLinkActive="fw-semibold"
+        ariaCurrentWhenActive="page">Mensagens</a></li>
       <li class="nav-item"><a class="nav-link" routerLink="/ranking" routerLinkActive="fw-semibold"
         ariaCurrentWhenActive="page">Ranking</a></li>
       @if (usuario?.papel === 'ADMIN') {
