@@ -10,12 +10,13 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.AlteracaoFotos;
+import dev.pedrocaldas.receitopedia.dominio.receitas.AlteracaoFotos;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.BuscaReceitas;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.PaginaReceitas;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaDesatualizada;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaNaoEncontrada;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaRepositorio;
+import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaDesatualizada;
+import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaNaoEncontrada;
+import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaRepositorioAplicacao;
+import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaRepositorio;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaResumo;
 import dev.pedrocaldas.receitopedia.dominio.receitas.AutorReceita;
 import dev.pedrocaldas.receitopedia.dominio.receitas.Categoria;
@@ -33,7 +34,7 @@ import jakarta.persistence.Tuple;
 
 @Repository
 @Transactional(readOnly = true)
-public class ReceitaRepositorioJpa implements ReceitaRepositorio {
+public class ReceitaRepositorioJpa implements ReceitaRepositorio, ReceitaRepositorioAplicacao {
     private final FotosEmDisco disco;
     private final LimpezaFotos limpeza;
 

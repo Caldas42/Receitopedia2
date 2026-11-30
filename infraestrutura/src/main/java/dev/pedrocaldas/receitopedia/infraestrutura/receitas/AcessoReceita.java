@@ -3,14 +3,14 @@ package dev.pedrocaldas.receitopedia.infraestrutura.receitas;
 import java.util.Objects;
 import java.util.UUID;
 
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.AcessoReceitas;
+import dev.pedrocaldas.receitopedia.dominio.receitas.AcessoReceitas;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Component;
 
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaNaoEncontrada;
+import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaNaoEncontrada;
 
 @Component
 public class AcessoReceita implements AcessoReceitas {

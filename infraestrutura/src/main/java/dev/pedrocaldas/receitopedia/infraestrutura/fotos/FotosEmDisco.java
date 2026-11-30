@@ -20,7 +20,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.ArmazenamentoFotos;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.NovaFoto;
+import dev.pedrocaldas.receitopedia.dominio.receitas.NovaFoto;
 import dev.pedrocaldas.receitopedia.dominio.receitas.TipoFoto;
 
 @Component

@@ -10,10 +10,10 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.CatalogoAlterado;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.CategoriaDuplicada;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.CategoriaNaoEncontrada;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.CategoriaRepositorio;
+import dev.pedrocaldas.receitopedia.dominio.receitas.CatalogoAlterado;
+import dev.pedrocaldas.receitopedia.dominio.receitas.CategoriaDuplicada;
+import dev.pedrocaldas.receitopedia.dominio.receitas.CategoriaNaoEncontrada;
+import dev.pedrocaldas.receitopedia.dominio.receitas.CategoriaRepositorio;
 import dev.pedrocaldas.receitopedia.dominio.receitas.Categoria;
 import dev.pedrocaldas.receitopedia.dominio.receitas.OrdemCategorias;
 import jakarta.persistence.EntityManager;

@@ -10,7 +10,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaNaoEncontrada;
+import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaNaoEncontrada;
 import dev.pedrocaldas.receitopedia.apresentacao.usuarios.UsuarioPrincipal;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConflitoMensagem;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;

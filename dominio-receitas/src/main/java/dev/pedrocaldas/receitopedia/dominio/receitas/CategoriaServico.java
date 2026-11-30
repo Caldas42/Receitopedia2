@@ -1,15 +1,12 @@
-package dev.pedrocaldas.receitopedia.aplicacao.receitas;
+package dev.pedrocaldas.receitopedia.dominio.receitas;
 
 import java.util.List;
 import java.util.UUID;
 
-import dev.pedrocaldas.receitopedia.dominio.receitas.Categoria;
-import dev.pedrocaldas.receitopedia.dominio.receitas.OrdemCategorias;
-
-public class CategoriaServicoAplicacao {
+public class CategoriaServico {
     private final CategoriaRepositorio repositorio;
 
-    public CategoriaServicoAplicacao(CategoriaRepositorio repositorio) {
+    public CategoriaServico(CategoriaRepositorio repositorio) {
         this.repositorio = repositorio;
     }
 

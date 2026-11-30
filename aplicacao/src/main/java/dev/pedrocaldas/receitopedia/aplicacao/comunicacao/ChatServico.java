@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Conversa;
 import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Mensagem;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.AlteracaoFotos;
+import dev.pedrocaldas.receitopedia.dominio.receitas.AlteracaoFotos;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConteudoMensagem;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.RegrasConversa;
 import dev.pedrocaldas.receitopedia.dominio.receitas.TextosReceitas;

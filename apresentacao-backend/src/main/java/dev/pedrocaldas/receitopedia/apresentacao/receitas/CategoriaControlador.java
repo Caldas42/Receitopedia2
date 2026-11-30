@@ -17,19 +17,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.CatalogoAlterado;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.CategoriaDuplicada;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.CategoriaNaoEncontrada;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.CategoriaServicoAplicacao;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.CategoriaRepositorio.Catalogo;
+import dev.pedrocaldas.receitopedia.dominio.receitas.CatalogoAlterado;
+import dev.pedrocaldas.receitopedia.dominio.receitas.CategoriaDuplicada;
+import dev.pedrocaldas.receitopedia.dominio.receitas.CategoriaNaoEncontrada;
+import dev.pedrocaldas.receitopedia.dominio.receitas.CategoriaServico;
+import dev.pedrocaldas.receitopedia.dominio.receitas.CategoriaRepositorio.Catalogo;
 import dev.pedrocaldas.receitopedia.dominio.receitas.Categoria;
 
 @RestController
 @RequestMapping("/backend/categorias")
 class CategoriaControlador {
-    private final CategoriaServicoAplicacao servico;
+    private final CategoriaServico servico;
 
-    CategoriaControlador(CategoriaServicoAplicacao servico) {
+    CategoriaControlador(CategoriaServico servico) {
         this.servico = servico;
     }
 

@@ -1,9 +1,6 @@
-package dev.pedrocaldas.receitopedia.aplicacao.receitas;
+package dev.pedrocaldas.receitopedia.dominio.receitas;
 
 import java.util.UUID;
-
-import dev.pedrocaldas.receitopedia.dominio.receitas.FotoReceita;
-import dev.pedrocaldas.receitopedia.dominio.receitas.TipoFoto;
 
 public record NovaFoto(FotoReceita foto, byte[] bytes) {
     static NovaFoto de(byte[] bytes) {

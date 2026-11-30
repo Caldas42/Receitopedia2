@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.Compartilhamentos;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaNaoEncontrada;
+import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaNaoEncontrada;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;

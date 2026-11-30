@@ -1,9 +1,7 @@
-package dev.pedrocaldas.receitopedia.aplicacao.receitas;
+package dev.pedrocaldas.receitopedia.dominio.receitas;
 
 import java.util.List;
 import java.util.UUID;
-
-import dev.pedrocaldas.receitopedia.dominio.receitas.SelecaoFotos;
 
 public record AlteracaoFotos(SelecaoFotos selecao, List<NovaFoto> uploads) {
     public static AlteracaoFotos preparar(List<UUID> mantidas, List<byte[]> arquivos, Integer principal) {

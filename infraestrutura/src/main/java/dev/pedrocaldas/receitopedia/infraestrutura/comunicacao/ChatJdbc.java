@@ -28,7 +28,7 @@ import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Conversa;
 import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Mensagem;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.RegistroEventos;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.NovaFoto;
+import dev.pedrocaldas.receitopedia.dominio.receitas.NovaFoto;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConflitoMensagem;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConteudoMensagem;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;

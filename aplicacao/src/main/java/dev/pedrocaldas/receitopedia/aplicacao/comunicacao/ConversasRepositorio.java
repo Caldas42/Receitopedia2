@@ -5,7 +5,7 @@ import java.util.UUID;
 
 import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Conversa;
 import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Mensagem;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.NovaFoto;
+import dev.pedrocaldas.receitopedia.dominio.receitas.NovaFoto;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConteudoMensagem;
 
 public interface ConversasRepositorio {

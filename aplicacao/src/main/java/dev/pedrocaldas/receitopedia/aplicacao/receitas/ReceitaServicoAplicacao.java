@@ -1,25 +1,20 @@
 package dev.pedrocaldas.receitopedia.aplicacao.receitas;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-import dev.pedrocaldas.receitopedia.dominio.receitas.AutorReceita;
-import dev.pedrocaldas.receitopedia.dominio.receitas.DadosReceita;
-import dev.pedrocaldas.receitopedia.dominio.receitas.Receita;
-import dev.pedrocaldas.receitopedia.dominio.receitas.SelecaoCategorias;
+import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaServico;
 
 public class ReceitaServicoAplicacao {
-    private final ReceitaRepositorio repositorio;
+    private final ReceitaRepositorioAplicacao repositorio;
+    private final ReceitaServico receitas;
     private final ArmazenamentoFotos armazenamento;
 
-    public ReceitaServicoAplicacao(ReceitaRepositorio repositorio, ArmazenamentoFotos armazenamento) {
+    public ReceitaServicoAplicacao(ReceitaRepositorioAplicacao repositorio, ReceitaServico receitas,
+            ArmazenamentoFotos armazenamento) {
         this.repositorio = repositorio;
+        this.receitas = receitas;
         this.armazenamento = armazenamento;
-    }
-
-    public Receita adicionar(DadosReceita dados, AutorReceita dono, AlteracaoFotos fotos, List<UUID> categorias) {
-        return repositorio.adicionar(Receita.nova(dados, dono), fotos, selecionarCategorias(categorias));
     }
 
     public PaginaReceitas listar(UUID visitante, BuscaReceitas busca) {
@@ -34,21 +29,8 @@ public class ReceitaServicoAplicacao {
         return repositorio.buscar(Objects.requireNonNull(donoId), visitante, false, busca);
     }
 
-    public Receita visualizar(UUID id) {
-        return repositorio.encontrar(id).orElseThrow(ReceitaNaoEncontrada::new);
-    }
-
-    public Receita editar(UUID id, Long versao, UUID usuarioId, DadosReceita dados, AlteracaoFotos fotos,
-            List<UUID> categorias) {
-        return repositorio.editar(id, validarVersao(versao), usuarioId, dados, fotos, selecionarCategorias(categorias));
-    }
-
-    public void remover(UUID id, Long versao, UUID usuarioId) {
-        repositorio.remover(id, validarVersao(versao), usuarioId);
-    }
-
     public FotoDisponivel visualizarFoto(UUID receitaId, UUID fotoId) {
-        var foto = visualizar(receitaId).fotos().stream()
+        var foto = receitas.visualizar(receitaId).fotos().stream()
                 .filter(candidata -> candidata.id().equals(fotoId))
                 .findFirst()
                 .orElseThrow(FotoNaoEncontrada::new);
@@ -57,16 +39,5 @@ public class ReceitaServicoAplicacao {
     }
 
     public record FotoDisponivel(String tipo, byte[] bytes) {
-    }
-
-    private static SelecaoCategorias selecionarCategorias(List<UUID> ids) {
-        return ids == null ? null : new SelecaoCategorias(ids);
-    }
-
-    private static long validarVersao(Long versao) {
-        if (versao == null || versao < 0) {
-            throw new IllegalArgumentException("Informe uma versão válida da receita.");
-        }
-        return versao;
     }
 }

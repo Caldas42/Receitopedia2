@@ -1,4 +1,4 @@
-package dev.pedrocaldas.receitopedia.aplicacao.receitas;
+package dev.pedrocaldas.receitopedia.dominio.receitas;
 
 public class CatalogoAlterado extends RuntimeException {
     public CatalogoAlterado() {

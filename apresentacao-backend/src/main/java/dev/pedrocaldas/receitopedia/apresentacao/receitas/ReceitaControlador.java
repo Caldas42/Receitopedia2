@@ -28,13 +28,13 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.AcessoReceitas;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.AlteracaoFotos;
+import dev.pedrocaldas.receitopedia.dominio.receitas.AcessoReceitas;
+import dev.pedrocaldas.receitopedia.dominio.receitas.AlteracaoFotos;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.BuscaReceitas;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.FotoNaoEncontrada;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.PaginaReceitas;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaDesatualizada;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaNaoEncontrada;
+import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaDesatualizada;
+import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaNaoEncontrada;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaResumo;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.ReceitaServicoAplicacao;
 import dev.pedrocaldas.receitopedia.apresentacao.usuarios.UsuarioPrincipal;
@@ -42,19 +42,22 @@ import dev.pedrocaldas.receitopedia.dominio.receitas.AutorReceita;
 import dev.pedrocaldas.receitopedia.dominio.receitas.DadosReceita;
 import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaAcessoNegado;
 import dev.pedrocaldas.receitopedia.dominio.receitas.Receita;
+import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaServico;
 import dev.pedrocaldas.receitopedia.dominio.receitas.TempoPreparo;
 import dev.pedrocaldas.receitopedia.dominio.receitas.SelecaoFotos;
 
 @RestController
 @RequestMapping("/backend/receitas")
 public class ReceitaControlador {
+    private final ReceitaServico receitas;
     private final ReceitaServicoAplicacao servico;
 
     private final AcessoReceitas acesso;
 
-    public ReceitaControlador(ReceitaServicoAplicacao servico,
+    public ReceitaControlador(ReceitaServico receitas, ReceitaServicoAplicacao servico,
             AcessoReceitas acesso) {
         this.acesso = acesso;
+        this.receitas = receitas;
         this.servico = servico;
     }
 
@@ -72,7 +75,7 @@ public class ReceitaControlador {
 
     private ResponseEntity<Receita> adicionar(Formulario formulario, UsuarioPrincipal usuario, AlteracaoFotos fotos) {
         var dono = new AutorReceita(usuario.id(), usuario.nomeUsuario());
-        Receita receita = servico.adicionar(formulario.dados(), dono, fotos, formulario.categorias());
+        Receita receita = receitas.adicionar(formulario.dados(), dono, fotos, formulario.categorias());
         return ResponseEntity.created(URI.create("/backend/receitas/" + receita.id())).body(receita);
     }
 
@@ -104,7 +107,7 @@ public class ReceitaControlador {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Receita visualizar(@PathVariable UUID id, @AuthenticationPrincipal UsuarioPrincipal usuario) {
         acesso.exigir(id, usuario == null ? null : usuario.id(), false);
-        return servico.visualizar(id);
+        return receitas.visualizar(id);
     }
 
     @GetMapping("/{id}/fotos/{fotoId}")
@@ -119,21 +122,21 @@ public class ReceitaControlador {
     @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public Receita editar(@PathVariable UUID id, @RequestBody Formulario formulario,
             @AuthenticationPrincipal UsuarioPrincipal usuario) {
-        return servico.editar(id, formulario.versao(), usuario.id(), formulario.dados(), null, formulario.categorias());
+        return receitas.editar(id, formulario.versao(), usuario.id(), formulario.dados(), null, formulario.categorias());
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Receita editarComFotos(@PathVariable UUID id, @RequestPart("receita") Formulario formulario,
             @RequestPart(value = "fotos", required = false) List<MultipartFile> arquivos,
             @AuthenticationPrincipal UsuarioPrincipal usuario) {
-        return servico.editar(id, formulario.versao(), usuario.id(), formulario.dados(),
+        return receitas.editar(id, formulario.versao(), usuario.id(), formulario.dados(),
                 prepararFotos(formulario, arquivos), formulario.categorias());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remover(@PathVariable UUID id, @RequestParam Long versao,
             @AuthenticationPrincipal UsuarioPrincipal usuario) {
-        servico.remover(id, versao, usuario.id());
+        receitas.remover(id, versao, usuario.id());
         return ResponseEntity.noContent().build();
     }
 
