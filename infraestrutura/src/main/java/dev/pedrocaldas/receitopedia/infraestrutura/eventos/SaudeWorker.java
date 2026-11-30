@@ -6,24 +6,26 @@ import java.nio.file.Path;
 
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 @Component
 @ConditionalOnProperty(name = "receitopedia.eventos.worker", havingValue = "true")
 class SaudeWorker {
-    private final JdbcTemplate jdbc;
+    @PersistenceContext
+    private EntityManager entidades;
     private final RabbitTemplate rabbit;
 
-    SaudeWorker(JdbcTemplate jdbc, RabbitTemplate rabbit) {
-        this.jdbc = jdbc;
+    SaudeWorker(RabbitTemplate rabbit) {
         this.rabbit = rabbit;
     }
 
     @Scheduled(fixedDelay = 5000)
     void atualizar() throws IOException {
-        jdbc.queryForObject("select 1", Integer.class);
+        entidades.createNativeQuery("select 1").getSingleResult();
         Long ativos = rabbit.execute(canal -> canal.consumerCount(TopologiaEventos.TRABALHO));
         if (ativos != null && ativos > 0) {
             Files.writeString(Path.of("/tmp/receitopedia-worker"), Long.toString(System.currentTimeMillis()));

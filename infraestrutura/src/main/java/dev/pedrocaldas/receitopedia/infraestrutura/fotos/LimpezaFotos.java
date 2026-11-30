@@ -8,7 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -18,15 +17,18 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import dev.pedrocaldas.receitopedia.dominio.receitas.FotoReceita;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 @Component
 public class LimpezaFotos {
     private static final Logger LOG = LoggerFactory.getLogger(LimpezaFotos.class);
-    private final JdbcTemplate jdbc;
+    @PersistenceContext
+    private EntityManager entidades;
     private final FotosEmDisco disco;
     private final TransactionTemplate novaTransacao;
 
-    public LimpezaFotos(JdbcTemplate jdbc, FotosEmDisco disco, PlatformTransactionManager transacoes) {
-        this.jdbc = jdbc;
+    public LimpezaFotos(FotosEmDisco disco, PlatformTransactionManager transacoes) {
         this.disco = disco;
         novaTransacao = new TransactionTemplate(transacoes);
         novaTransacao.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -37,7 +39,7 @@ public class LimpezaFotos {
             return;
         }
         for (FotoReceita foto : removidas) {
-            jdbc.update("insert into foto_exclusao_pendente (id) values (?)", foto.id());
+            entidades.persist(new ExclusaoFotoJpa(foto.id()));
         }
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
@@ -51,12 +53,12 @@ public class LimpezaFotos {
     public void limparPendentes() {
         try {
             novaTransacao.executeWithoutResult(status -> {
-                var pendentes = jdbc.query("select id from foto_exclusao_pendente",
-                        (linha, numero) -> linha.getObject(1, UUID.class));
+                var pendentes = entidades.createQuery("select f.id from ExclusaoFotoJpa f", UUID.class).getResultList();
                 for (UUID id : pendentes) {
                     try {
                         disco.apagar(id);
-                        jdbc.update("delete from foto_exclusao_pendente where id = ?", id);
+                        entidades.createQuery("delete from ExclusaoFotoJpa f where f.id = :id")
+                                .setParameter("id", id).executeUpdate();
                     } catch (IOException e) {
                         LOG.warn("A exclusão da foto {} continua pendente", id, e);
                     }
