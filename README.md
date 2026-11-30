@@ -24,6 +24,26 @@ Após realizar o build, você pode executar o sistema com o comando:
 
 Para acessar o sistema, visite o endereço http://localhost:8080
 
+### Conta de administrador
+
+1. Com o sistema em execução, acesse `http://localhost:8080` e cadastre a conta em **Criar conta**.
+2. Na raiz do projeto, informe o e-mail cadastrado em `RECEITOPEDIA_ADMIN_EMAIL` e recrie o serviço `receitopedia`. A aplicação promove a conta para `ADMIN` ao iniciar.
+
+   No PowerShell, execute o comando abaixo.
+
+   ```powershell
+   $env:RECEITOPEDIA_ADMIN_EMAIL = 'admin@exemplo.com'
+   docker compose up -d --no-deps --force-recreate --wait receitopedia
+   ```
+
+   No Bash, use esta versão.
+
+   ```bash
+   RECEITOPEDIA_ADMIN_EMAIL='admin@exemplo.com' docker compose up -d --no-deps --force-recreate --wait receitopedia
+   ```
+
+3. Se já estiver conectado, saia da conta. Entre com o e-mail promovido e confira se a opção **Categorias** aparece no menu.
+
 ## Requisitos e Validação de Software
 
 A Receitopédia é um sistema web com backend em **Java 17** e **Spring Boot**, interface em **Angular** e persistência no banco de dados relacional **PostgreSQL**. O backend usa **JPA**, com Hibernate, para mapear objetos Java para tabelas do banco.
