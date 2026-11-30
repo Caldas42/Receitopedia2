@@ -34,6 +34,22 @@ public class ConversaJpa {
         return conversa;
     }
 
+    static ConversaJpa grupo(String nome) {
+        var conversa = new ConversaJpa();
+        conversa.id = UUID.randomUUID();
+        conversa.tipo = "GRUPO";
+        conversa.nome = nome;
+        return conversa;
+    }
+
+    void atribuirSequencia(long sequencia) {
+        ultimaSeq = sequencia;
+    }
+
+    void renomear(String nome) {
+        this.nome = nome;
+    }
+
     public UUID id() { return id; }
 
     public void alterarAtividadeDm(boolean ativa) {

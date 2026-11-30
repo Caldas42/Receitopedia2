@@ -119,6 +119,6 @@ public class AvaliacoesJpa implements Avaliacoes {
                 where a.usuario_id = :ator order by a.avaliada_em desc, r.id
                 """.formatted(AcessoReceita.autorVisivelSql("r.dono_id", ":ator")), Map.of("ator", ator))
                 .stream().map(linha -> new Avaliacao(ProjecoesSql.uuid(linha, "receita_id"), linha.get(1, String.class),
-                        linha.get(2, Number.class).intValue(), linha.get(3, OffsetDateTime.class))).toList();
+                        linha.get(2, Number.class).intValue(), ProjecoesSql.dataHora(linha, "avaliada_em"))).toList();
     }
 }

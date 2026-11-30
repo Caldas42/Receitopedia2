@@ -1,6 +1,5 @@
 package dev.pedrocaldas.receitopedia.infraestrutura.receitas;
 
-import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
@@ -43,8 +42,8 @@ public class ComentariosJpa implements Comentarios {
     private static Comentario comentario(Tuple linha) {
         return new Comentario(ProjecoesSql.uuid(linha, "id"), ProjecoesSql.uuid(linha, "pai_id"),
                 ProjecoesSql.uuid(linha, "autor_id"), linha.get("nome_usuario", String.class),
-                linha.get("texto", String.class), linha.get("criado_em", OffsetDateTime.class),
-                linha.get("editado_em", OffsetDateTime.class), linha.get("curtidas", Number.class).longValue(),
+                linha.get("texto", String.class), ProjecoesSql.dataHora(linha, "criado_em"),
+                ProjecoesSql.dataHora(linha, "editado_em"), linha.get("curtidas", Number.class).longValue(),
                 linha.get("curtido", Boolean.class));
     }
 

@@ -1,6 +1,9 @@
 package dev.pedrocaldas.receitopedia.infraestrutura.persistencia.jpa;
 
 import java.nio.ByteBuffer;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -26,5 +29,13 @@ public final class ProjecoesSql {
             return new UUID(partes.getLong(), partes.getLong());
         }
         return (UUID) valor;
+    }
+
+    public static OffsetDateTime dataHora(Tuple linha, String coluna) {
+        Object valor = linha.get(coluna);
+        if (valor instanceof Instant instante) {
+            return instante.atOffset(ZoneOffset.UTC);
+        }
+        return (OffsetDateTime) valor;
     }
 }

@@ -22,6 +22,19 @@ public class MembroJpa {
     protected MembroJpa() {
     }
 
+    void promover() {
+        admin = true;
+    }
+
+    void desativar() {
+        ativo = false;
+        admin = false;
+    }
+
+    void reativar() {
+        ativo = true;
+    }
+
     public MembroJpa(UUID conversa, UUID usuario, boolean admin) {
         id = new Chave(conversa, usuario);
         this.admin = admin;
