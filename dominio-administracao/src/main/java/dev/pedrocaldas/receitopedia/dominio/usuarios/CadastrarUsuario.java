@@ -1,9 +1,6 @@
-package dev.pedrocaldas.receitopedia.aplicacao.usuarios;
+package dev.pedrocaldas.receitopedia.dominio.usuarios;
 
 import java.util.function.UnaryOperator;
-
-import dev.pedrocaldas.receitopedia.dominio.usuarios.DadosCadastro;
-import dev.pedrocaldas.receitopedia.dominio.usuarios.Usuario;
 
 public class CadastrarUsuario {
     private final UsuarioRepositorio repositorio;

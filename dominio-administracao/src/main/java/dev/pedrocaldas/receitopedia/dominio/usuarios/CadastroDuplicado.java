@@ -1,4 +1,4 @@
-package dev.pedrocaldas.receitopedia.aplicacao.usuarios;
+package dev.pedrocaldas.receitopedia.dominio.usuarios;
 
 public class CadastroDuplicado extends RuntimeException {
     private final String campo;

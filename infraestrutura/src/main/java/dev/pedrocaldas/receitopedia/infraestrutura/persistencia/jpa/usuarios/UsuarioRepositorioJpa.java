@@ -7,8 +7,8 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.pedrocaldas.receitopedia.aplicacao.usuarios.CadastroDuplicado;
-import dev.pedrocaldas.receitopedia.aplicacao.usuarios.UsuarioRepositorio;
+import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastroDuplicado;
+import dev.pedrocaldas.receitopedia.dominio.usuarios.UsuarioRepositorio;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.Papel;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.Usuario;
 import jakarta.persistence.EntityManager;

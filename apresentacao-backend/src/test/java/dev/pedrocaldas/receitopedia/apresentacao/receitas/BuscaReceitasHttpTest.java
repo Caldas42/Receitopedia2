@@ -23,7 +23,7 @@ import org.springframework.http.ResponseEntity;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import dev.pedrocaldas.receitopedia.BackendAplicacao;
-import dev.pedrocaldas.receitopedia.aplicacao.usuarios.PromoverAdmin;
+import dev.pedrocaldas.receitopedia.dominio.usuarios.PromoverAdmin;
 import dev.pedrocaldas.receitopedia.apresentacao.ClienteReceitopedia;
 
 @SpringBootTest(classes = BackendAplicacao.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

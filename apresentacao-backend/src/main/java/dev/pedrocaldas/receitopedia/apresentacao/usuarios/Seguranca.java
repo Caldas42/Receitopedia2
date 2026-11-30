@@ -13,8 +13,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-import dev.pedrocaldas.receitopedia.aplicacao.usuarios.CadastrarUsuario;
-import dev.pedrocaldas.receitopedia.aplicacao.usuarios.UsuarioRepositorio;
+import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastrarUsuario;
+import dev.pedrocaldas.receitopedia.dominio.usuarios.UsuarioRepositorio;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.DadosCadastro;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.Papel;
 

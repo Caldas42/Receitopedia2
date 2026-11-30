@@ -1,6 +1,4 @@
-package dev.pedrocaldas.receitopedia.aplicacao.usuarios;
-
-import dev.pedrocaldas.receitopedia.dominio.usuarios.DadosCadastro;
+package dev.pedrocaldas.receitopedia.dominio.usuarios;
 
 public class PromoverAdmin {
     private final UsuarioRepositorio repositorio;

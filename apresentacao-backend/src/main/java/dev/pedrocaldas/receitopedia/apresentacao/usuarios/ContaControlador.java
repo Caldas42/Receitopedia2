@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServico;
-import dev.pedrocaldas.receitopedia.aplicacao.usuarios.CadastrarUsuario;
-import dev.pedrocaldas.receitopedia.aplicacao.usuarios.CadastroDuplicado;
+import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastrarUsuario;
+import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastroDuplicado;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastroInvalido;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.Papel;
 

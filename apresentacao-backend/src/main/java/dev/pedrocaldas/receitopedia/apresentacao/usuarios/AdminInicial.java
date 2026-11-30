@@ -7,8 +7,8 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import dev.pedrocaldas.receitopedia.aplicacao.usuarios.PromoverAdmin;
-import dev.pedrocaldas.receitopedia.aplicacao.usuarios.UsuarioRepositorio;
+import dev.pedrocaldas.receitopedia.dominio.usuarios.PromoverAdmin;
+import dev.pedrocaldas.receitopedia.dominio.usuarios.UsuarioRepositorio;
 
 @Configuration
 class AdminInicial {
