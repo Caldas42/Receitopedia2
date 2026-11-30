@@ -12,9 +12,9 @@ import java.util.Map;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import dev.pedrocaldas.receitopedia.apresentacao.ClienteReceitopedia;
-import io.cucumber.java.pt.Dado;
-import io.cucumber.java.pt.Então;
-import io.cucumber.java.pt.Quando;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 
 public class ComentariosPassos {
     @LocalServerPort
@@ -25,7 +25,7 @@ public class ComentariosPassos {
     private String rota;
     private String comentario;
 
-    @Dado("que a autora publicou um comentário em sua receita")
+    @Given("que a autora publicou um comentário em sua receita")
     public void publicar() {
         autora = new ClienteReceitopedia(porta);
         leitora = new ClienteReceitopedia(porta);
@@ -40,13 +40,13 @@ public class ComentariosPassos {
         comentario = publicado.getBody().path("id").asText();
     }
 
-    @Quando("a leitora responde {string} ao comentário")
+    @When("a leitora responde {string} ao comentário")
     public void responder(String texto) {
         assertThat(leitora.escrever(rota, POST, Map.of("pai", comentario, "texto", texto)).getStatusCode())
                 .isEqualTo(CREATED);
     }
 
-    @Quando("a autora edita o comentário para {string} e o curte")
+    @When("a autora edita o comentário para {string} e o curte")
     public void editarECurtir(String texto) {
         assertThat(autora.escrever(rota + "/" + comentario, PUT, Map.of("texto", texto)).getStatusCode())
                 .isEqualTo(NO_CONTENT);
@@ -54,7 +54,7 @@ public class ComentariosPassos {
                 .isEqualTo(NO_CONTENT);
     }
 
-    @Então("a receita mostra o comentário {string} com uma curtida e a resposta {string}")
+    @Then("a receita mostra o comentário {string} com uma curtida e a resposta {string}")
     public void conferir(String texto, String resposta) {
         var topicos = leitora.ler(rota).getBody().path("topicos");
         assertThat(topicos).hasSize(1);

@@ -36,7 +36,7 @@ O projeto segue os princípios de **arquitetura limpa**. Os módulos de domínio
 
 ### Cenários BDD automatizados
 
-Os testes de comportamento são escritos em **Gherkin**, com passos como **Dado**, **Quando** e **Então**, e automatizados com **Cucumber**. Os cenários cobrem, por exemplo, criação e edição de receitas, a aprovação de seguimento em perfil privado e a edição de comentários com respostas. A suíte `RunCucumberTest` é executada pelo Maven em `mvn test`. [Cenários BDD](apresentacao-backend/src/test/resources/dev/pedrocaldas/receitopedia/apresentacao/receitas) · [Suíte Cucumber](apresentacao-backend/src/test/java/dev/pedrocaldas/receitopedia/apresentacao/receitas/RunCucumberTest.java)
+Os testes de comportamento são escritos em **Gherkin**, com palavras-chave como **Given**, **When** e **Then** e descrições em português, e automatizados com **Cucumber**. Os cenários cobrem, por exemplo, criação e edição de receitas, a aprovação de seguimento em perfil privado e a edição de comentários com respostas. A suíte `RunCucumberTest` é executada pelo Maven em `mvn test`. [Cenários BDD](apresentacao-backend/src/test/resources/dev/pedrocaldas/receitopedia/apresentacao/receitas) · [Suíte Cucumber](apresentacao-backend/src/test/java/dev/pedrocaldas/receitopedia/apresentacao/receitas/RunCucumberTest.java)
 
 ### Padrões de projeto
 

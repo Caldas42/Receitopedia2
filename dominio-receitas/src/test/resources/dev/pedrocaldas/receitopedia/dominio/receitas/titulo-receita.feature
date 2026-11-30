@@ -1,27 +1,26 @@
-# language: pt
-Funcionalidade: Título obrigatório da receita
+Feature: Título obrigatório da receita
 
-  Cenário: Remover espaços das extremidades do título
-    Dado uma receita com título "  Café  "
-    Quando validar os dados da receita
-    Então a receita é aceita com o título "Café"
+  Scenario: Remover espaços das extremidades do título
+    Given uma receita com título "  Café  "
+    When validar os dados da receita
+    Then a receita é aceita com o título "Café"
 
-  Cenário: Aceitar título de 120 caracteres
-    Dado uma receita com título de 120 caracteres
-    Quando validar os dados da receita
-    Então a receita é aceita com um título de 120 caracteres
+  Scenario: Aceitar título de 120 caracteres
+    Given uma receita com título de 120 caracteres
+    When validar os dados da receita
+    Then a receita é aceita com um título de 120 caracteres
 
-  Cenário: Rejeitar receita sem título
-    Dado uma receita sem título
-    Quando validar os dados da receita
-    Então a receita é rejeitada porque o título deve ter entre 1 e 120 caracteres
+  Scenario: Rejeitar receita sem título
+    Given uma receita sem título
+    When validar os dados da receita
+    Then a receita é rejeitada porque o título deve ter entre 1 e 120 caracteres
 
-  Cenário: Rejeitar título com apenas espaços em branco
-    Dado uma receita com título formado apenas por espaços em branco
-    Quando validar os dados da receita
-    Então a receita é rejeitada porque o título deve ter entre 1 e 120 caracteres
+  Scenario: Rejeitar título com apenas espaços em branco
+    Given uma receita com título formado apenas por espaços em branco
+    When validar os dados da receita
+    Then a receita é rejeitada porque o título deve ter entre 1 e 120 caracteres
 
-  Cenário: Rejeitar título acima de 120 caracteres
-    Dado uma receita com título de 121 caracteres
-    Quando validar os dados da receita
-    Então a receita é rejeitada porque o título deve ter entre 1 e 120 caracteres
+  Scenario: Rejeitar título acima de 120 caracteres
+    Given uma receita com título de 121 caracteres
+    When validar os dados da receita
+    Then a receita é rejeitada porque o título deve ter entre 1 e 120 caracteres

@@ -1,40 +1,39 @@
-# language: pt
-Funcionalidade: Gerenciamento de receitas
+Feature: Gerenciamento de receitas
 
-  Cenário: Adicionar, visualizar, editar e remover uma receita
-    Quando cadastro uma receita com o título "Bolo de cenoura"
-    Então a receita aparece na lista
-    E o detalhe mostra os ingredientes e as etapas na ordem cadastrada
-    Quando edito o título para "Bolo de cenoura com cobertura"
-    Então consulto a receita com o título "Bolo de cenoura com cobertura"
-    Quando removo a receita na versão atual
-    Então a receita deixa de aparecer na lista e o detalhe retorna 404
+  Scenario: Adicionar, visualizar, editar e remover uma receita
+    When cadastro uma receita com o título "Bolo de cenoura"
+    Then a receita aparece na lista
+    And o detalhe mostra os ingredientes e as etapas na ordem cadastrada
+    When edito o título para "Bolo de cenoura com cobertura"
+    Then consulto a receita com o título "Bolo de cenoura com cobertura"
+    When removo a receita na versão atual
+    Then a receita deixa de aparecer na lista e o detalhe retorna 404
 
-  Cenário: Rejeitar o cadastro sem ingredientes
-    Quando tento cadastrar "Sopa" sem ingredientes
-    Então o cadastro é recusado com a mensagem "Informe entre 1 e 50 ingredientes."
+  Scenario: Rejeitar o cadastro sem ingredientes
+    When tento cadastrar "Sopa" sem ingredientes
+    Then o cadastro é recusado com a mensagem "Informe entre 1 e 50 ingredientes."
 
-  Cenário: Resolver duas edições simultâneas da mesma versão
-    Dado que cadastrei uma receita com o título "Pão de queijo"
-    Quando dois clientes alteram somente os ingredientes usando a mesma versão
-    Então apenas uma edição é aceita e a outra retorna conflito
-    E os ingredientes da edição aceita ficam salvos
-    E uma exclusão baseada na versão antiga é recusada
+  Scenario: Resolver duas edições simultâneas da mesma versão
+    Given que cadastrei uma receita com o título "Pão de queijo"
+    When dois clientes alteram somente os ingredientes usando a mesma versão
+    Then apenas uma edição é aceita e a outra retorna conflito
+    And os ingredientes da edição aceita ficam salvos
+    And uma exclusão baseada na versão antiga é recusada
 
-  Cenário: Somente o dono pode modificar uma receita
-    Dado que cadastrei uma receita com o título "Bolo de milho"
-    Então a receita é pública e identifica seu dono
-    E um visitante precisa entrar para criar receitas
-    E outro usuário e um administrador recebem 403 ao editar ou remover a receita
+  Scenario: Somente o dono pode modificar uma receita
+    Given que cadastrei uma receita com o título "Bolo de milho"
+    Then a receita é pública e identifica seu dono
+    And um visitante precisa entrar para criar receitas
+    And outro usuário e um administrador recebem 403 ao editar ou remover a receita
 
-  Cenário: Ver as próprias receitas em uma aba separada
-    Dado que cadastrei uma receita com o título "Receita pessoal"
-    Então Minhas Receitas lista somente as receitas do usuário logado
+  Scenario: Ver as próprias receitas em uma aba separada
+    Given que cadastrei uma receita com o título "Receita pessoal"
+    Then Minhas Receitas lista somente as receitas do usuário logado
 
-  Cenário: Recusar receita sem título
-    Quando cadastro ingredientes e modo de preparo sem título
+  Scenario: Recusar receita sem título
+    When cadastro ingredientes e modo de preparo sem título
 
-  Cenário: Usar somente minutos no tempo de preparo
-    Quando cadastro uma receita com 45 minutos e sem horas
-    Então o tempo consta como 45 minutos no detalhe e na lista
-    E horas fracionárias são rejeitadas
+  Scenario: Usar somente minutos no tempo de preparo
+    When cadastro uma receita com 45 minutos e sem horas
+    Then o tempo consta como 45 minutos no detalhe e na lista
+    And horas fracionárias são rejeitadas

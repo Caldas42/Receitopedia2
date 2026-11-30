@@ -1,29 +1,28 @@
-# language: pt
-Funcionalidade: Tempo de preparo da receita
+Feature: Tempo de preparo da receita
 
-  Cenário: Deixar horas e minutos sem preencher
-    Dado que informei horas como ausente e minutos como ausente
-    Quando calcular o tempo de preparo
-    Então a receita fica sem tempo de preparo informado
+  Scenario: Deixar horas e minutos sem preencher
+    Given que informei horas como ausente e minutos como ausente
+    When calcular o tempo de preparo
+    Then a receita fica sem tempo de preparo informado
 
-  Esquema do Cenário: Calcular o tempo de preparo com horas <horas> e minutos <minutos>
-    Dado que informei horas como <horas> e minutos como <minutos>
-    Quando calcular o tempo de preparo
-    Então o tempo de preparo é de <total> minutos
+  Scenario Outline: Calcular o tempo de preparo com horas <horas> e minutos <minutos>
+    Given que informei horas como <horas> e minutos como <minutos>
+    When calcular o tempo de preparo
+    Then o tempo de preparo é de <total> minutos
 
-    Exemplos:
+    Examples:
       | horas   | minutos | total |
       | 0       | ausente | 0     |
       | 2       | ausente | 120   |
       | ausente | 45      | 45    |
       | 1       | 30      | 90    |
 
-  Esquema do Cenário: Rejeitar tempo com horas <horas> e minutos <minutos>
-    Dado que informei horas como <horas> e minutos como <minutos>
-    Quando calcular o tempo de preparo
-    Então o tempo de preparo é rejeitado com "<mensagem>"
+  Scenario Outline: Rejeitar tempo com horas <horas> e minutos <minutos>
+    Given que informei horas como <horas> e minutos como <minutos>
+    When calcular o tempo de preparo
+    Then o tempo de preparo é rejeitado com "<mensagem>"
 
-    Exemplos:
+    Examples:
       | horas   | minutos | mensagem                                   |
       | -1      | ausente | Informe horas inteiras entre 0 e 99.       |
       | 100     | 0       | Informe horas inteiras entre 0 e 99.       |

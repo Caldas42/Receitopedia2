@@ -30,9 +30,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import dev.pedrocaldas.receitopedia.apresentacao.ClienteReceitopedia;
 import io.cucumber.java.Before;
-import io.cucumber.java.pt.Dado;
-import io.cucumber.java.pt.Então;
-import io.cucumber.java.pt.Quando;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 
 public class ReceitasPassos {
     private static final String RECEITAS = "/backend/receitas";
@@ -59,8 +59,8 @@ public class ReceitasPassos {
     private ResponseEntity<JsonNode> resposta;
     private List<ResponseEntity<JsonNode>> edicoes;
 
-    @Dado("que cadastrei uma receita com o título {string}")
-    @Quando("cadastro uma receita com o título {string}")
+    @Given("que cadastrei uma receita com o título {string}")
+    @When("cadastro uma receita com o título {string}")
     public void cadastrar(String titulo) {
         this.titulo = titulo;
         var criada = http.escrever(RECEITAS, POST, formulario(titulo, INGREDIENTES));
@@ -71,7 +71,7 @@ public class ReceitasPassos {
         versao = versaoOriginal = receita.path("versao").asLong();
     }
 
-    @Então("a receita aparece na lista")
+    @Then("a receita aparece na lista")
     public void apareceNaLista() {
         var lista = http.ler(RECEITAS);
         assertThat(lista.getStatusCode()).isEqualTo(OK);
@@ -81,14 +81,14 @@ public class ReceitasPassos {
         });
     }
 
-    @Então("o detalhe mostra os ingredientes e as etapas na ordem cadastrada")
+    @Then("o detalhe mostra os ingredientes e as etapas na ordem cadastrada")
     public void detalheExibeListasOrdenadas() {
         var dados = consultar().path("dados");
         assertThat(dados.path("ingredientes")).extracting(JsonNode::asText).containsExactlyElementsOf(INGREDIENTES);
         assertThat(dados.path("etapas")).extracting(JsonNode::asText).containsExactlyElementsOf(ETAPAS);
     }
 
-    @Quando("edito o título para {string}")
+    @When("edito o título para {string}")
     public void editarTitulo(String novoTitulo) {
         var edicao = editar(novoTitulo, INGREDIENTES);
         assertThat(edicao.getStatusCode()).isEqualTo(OK);
@@ -96,36 +96,36 @@ public class ReceitasPassos {
         assertThat(versao).isGreaterThan(versaoOriginal);
     }
 
-    @Então("consulto a receita com o título {string}")
+    @Then("consulto a receita com o título {string}")
     public void consultarTitulo(String tituloEsperado) {
         assertThat(consultar().path("dados").path("titulo").asText()).isEqualTo(tituloEsperado);
     }
 
-    @Quando("removo a receita na versão atual")
+    @When("removo a receita na versão atual")
     public void remover() {
         var exclusao = http.escrever(caminhoReceita() + "?versao=" + versao, DELETE, null);
         assertThat(exclusao.getStatusCode()).isEqualTo(NO_CONTENT);
     }
 
-    @Então("a receita deixa de aparecer na lista e o detalhe retorna 404")
+    @Then("a receita deixa de aparecer na lista e o detalhe retorna 404")
     public void receitaRemovida() {
         var lista = http.ler(RECEITAS);
         assertThat(lista.getBody()).noneSatisfy(receita -> assertThat(receita.path("id").asText()).isEqualTo(id));
         assertThat(http.ler(caminhoReceita()).getStatusCode()).isEqualTo(NOT_FOUND);
     }
 
-    @Quando("tento cadastrar {string} sem ingredientes")
+    @When("tento cadastrar {string} sem ingredientes")
     public void cadastrarSemIngredientes(String titulo) {
         resposta = http.escrever(RECEITAS, POST, formulario(titulo, List.of()));
     }
 
-    @Então("o cadastro é recusado com a mensagem {string}")
+    @Then("o cadastro é recusado com a mensagem {string}")
     public void cadastroRecusado(String mensagem) {
         assertThat(resposta.getStatusCode()).isEqualTo(BAD_REQUEST);
         assertThat(resposta.getBody().path("detail").asText()).isEqualTo(mensagem);
     }
 
-    @Quando("dois clientes alteram somente os ingredientes usando a mesma versão")
+    @When("dois clientes alteram somente os ingredientes usando a mesma versão")
     public void edicoesSimultaneas() throws Exception {
         http.ler("/backend/csrf");
         var executor = Executors.newFixedThreadPool(2);
@@ -150,12 +150,12 @@ public class ReceitasPassos {
         }
     }
 
-    @Então("apenas uma edição é aceita e a outra retorna conflito")
+    @Then("apenas uma edição é aceita e a outra retorna conflito")
     public void umaEdicaoAceita() {
         assertThat(edicoes).extracting(ResponseEntity::getStatusCode).containsExactlyInAnyOrder(OK, CONFLICT);
     }
 
-    @Então("os ingredientes da edição aceita ficam salvos")
+    @Then("os ingredientes da edição aceita ficam salvos")
     public void conferirEdicaoAceita() {
         var aceita = edicoes.stream().filter(edicao -> edicao.getStatusCode().equals(OK)).findFirst().orElseThrow();
         var persistida = consultar();
@@ -164,14 +164,14 @@ public class ReceitasPassos {
         assertThat(persistida.path("versao").asLong()).isGreaterThan(versaoOriginal);
     }
 
-    @Então("uma exclusão baseada na versão antiga é recusada")
+    @Then("uma exclusão baseada na versão antiga é recusada")
     public void exclusaoDesatualizada() {
         var exclusao = http.escrever(caminhoReceita() + "?versao=" + versaoOriginal, DELETE, null);
         assertThat(exclusao.getStatusCode()).isEqualTo(CONFLICT);
         consultar();
     }
 
-    @Então("a receita é pública e identifica seu dono")
+    @Then("a receita é pública e identifica seu dono")
     public void conferirAutoriaPublica() {
         var anonimo = new ClienteReceitopedia(porta);
         var receita = anonimo.ler(caminhoReceita());
@@ -179,14 +179,14 @@ public class ReceitasPassos {
         assertThat(receita.getBody().path("dono").path("nomeUsuario").asText()).isEqualTo(nomeDono);
     }
 
-    @Então("um visitante precisa entrar para criar receitas")
+    @Then("um visitante precisa entrar para criar receitas")
     public void exigirLogin() {
         var anonimo = new ClienteReceitopedia(porta);
         assertThat(anonimo.escrever(RECEITAS, POST, formulario("Outra receita", INGREDIENTES))
                 .getStatusCode()).isEqualTo(UNAUTHORIZED);
     }
 
-    @Então("outro usuário e um administrador recebem 403 ao editar ou remover a receita")
+    @Then("outro usuário e um administrador recebem 403 ao editar ou remover a receita")
     public void autorizarApenasDono() {
         var outro = new ClienteReceitopedia(porta);
         outro.criarContaESessao();
@@ -207,7 +207,7 @@ public class ReceitasPassos {
         consultarTitulo(titulo);
     }
 
-    @Então("Minhas Receitas lista somente as receitas do usuário logado")
+    @Then("Minhas Receitas lista somente as receitas do usuário logado")
     public void listarSomenteAsMinhasReceitas() {
         var outro = new ClienteReceitopedia(porta);
         outro.criarContaESessao();
@@ -224,7 +224,7 @@ public class ReceitasPassos {
         assertThat(anonimo.ler(RECEITAS + "/minhas").getStatusCode()).isEqualTo(UNAUTHORIZED);
     }
 
-    @Quando("cadastro ingredientes e modo de preparo sem título")
+    @When("cadastro ingredientes e modo de preparo sem título")
     public void cadastrarSemTitulo() {
         var corpo = formulario("", INGREDIENTES);
         corpo.remove("titulo");
@@ -234,7 +234,7 @@ public class ReceitasPassos {
         assertThat(resposta.getBody().path("detail").asText()).contains("título");
     }
 
-    @Quando("cadastro uma receita com {int} minutos e sem horas")
+    @When("cadastro uma receita com {int} minutos e sem horas")
     public void cadastrarSoMinutos(int minutos) {
         var corpo = formulario("Salada", INGREDIENTES);
         corpo.put("minutos", minutos);
@@ -243,7 +243,7 @@ public class ReceitasPassos {
         id = criada.getBody().path("id").asText();
     }
 
-    @Então("o tempo consta como {int} minutos no detalhe e na lista")
+    @Then("o tempo consta como {int} minutos no detalhe e na lista")
     public void conferirTempo(int minutos) {
         assertThat(consultar().path("dados").path("tempoPreparo").path("minutosTotais").asInt()).isEqualTo(minutos);
         assertThat(http.ler(RECEITAS).getBody()).anySatisfy(receita -> {
@@ -252,7 +252,7 @@ public class ReceitasPassos {
         });
     }
 
-    @Então("horas fracionárias são rejeitadas")
+    @Then("horas fracionárias são rejeitadas")
     public void rejeitarHorasFracionarias() {
         var corpo = formulario("Salada", INGREDIENTES);
         corpo.put("horas", 1.5);
