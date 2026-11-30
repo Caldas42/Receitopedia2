@@ -33,7 +33,7 @@ public class UsuarioJpa {
     @Column(nullable = false, length = 5)
     private Papel papel;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private boolean perfilPrivado;
 
     protected UsuarioJpa() {
@@ -54,6 +54,14 @@ public class UsuarioJpa {
 
     public String nomeUsuario() {
         return nomeUsuario;
+    }
+
+    public boolean perfilPrivado() {
+        return perfilPrivado;
+    }
+
+    public void alterarPrivacidade(boolean privado) {
+        perfilPrivado = privado;
     }
 
     Usuario paraDominio() {

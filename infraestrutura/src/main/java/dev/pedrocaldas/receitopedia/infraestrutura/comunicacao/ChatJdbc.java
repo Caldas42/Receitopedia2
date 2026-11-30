@@ -39,7 +39,7 @@ import dev.pedrocaldas.receitopedia.dominio.comunicacao.RegrasConversa;
 import dev.pedrocaldas.receitopedia.dominio.receitas.TextosReceitas;
 import dev.pedrocaldas.receitopedia.dominio.receitas.TipoFoto;
 import dev.pedrocaldas.receitopedia.infraestrutura.fotos.FotosEmDisco;
-import dev.pedrocaldas.receitopedia.infraestrutura.pessoas.SeguimentosJdbc;
+import dev.pedrocaldas.receitopedia.infraestrutura.pessoas.SeguimentosJpa;
 import dev.pedrocaldas.receitopedia.infraestrutura.receitas.AcessoReceita;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.OptimisticLockException;
@@ -65,13 +65,13 @@ class ChatJdbc implements ConversasRepositorio, ConversasRepositorioAplicacao {
     private final RegistroEventos eventos;
     private final FotosEmDisco arquivos;
     private final MiniaturasChat miniaturas;
-    private final SeguimentosJdbc seguimentos;
+    private final SeguimentosJpa seguimentos;
 
     @PersistenceContext
     private EntityManager entidades;
 
     ChatJdbc(JdbcTemplate jdbc, NamedParameterJdbcTemplate consultas, RegistroEventos eventos, FotosEmDisco arquivos,
-            MiniaturasChat miniaturas, SeguimentosJdbc seguimentos) {
+            MiniaturasChat miniaturas, SeguimentosJpa seguimentos) {
         this.jdbc = jdbc;
         this.consultas = consultas;
         this.eventos = eventos;

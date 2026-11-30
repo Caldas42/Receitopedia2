@@ -17,19 +17,19 @@ import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.RegistroEventos;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.RegrasCompartilhamento;
-import dev.pedrocaldas.receitopedia.infraestrutura.pessoas.SeguimentosJdbc;
+import dev.pedrocaldas.receitopedia.infraestrutura.pessoas.SeguimentosJpa;
 import dev.pedrocaldas.receitopedia.infraestrutura.receitas.AcessoReceita;
 
 @Service
 public class CompartilhamentosJdbc implements Compartilhamentos {
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transacoes;
-    private final SeguimentosJdbc seguimentos;
+    private final SeguimentosJpa seguimentos;
     private final AcessoReceita acesso;
     private final ChatServico chat;
     private final RegistroEventos eventos;
 
-    CompartilhamentosJdbc(JdbcTemplate jdbc, TransactionTemplate transacoes, SeguimentosJdbc seguimentos,
+    CompartilhamentosJdbc(JdbcTemplate jdbc, TransactionTemplate transacoes, SeguimentosJpa seguimentos,
             AcessoReceita acesso, ChatServico chat, RegistroEventos eventos) {
         this.jdbc = jdbc;
         this.transacoes = transacoes;
@@ -73,7 +73,7 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
         } catch (ReceitaNaoEncontrada erro) {
             return new Resultado(alvo, "A receita não está disponível para este amigo.");
         }
-        var par = SeguimentosJdbc.Par.de(ator, alvo);
+        var par = SeguimentosJpa.Par.de(ator, alvo);
         var conversa = jdbc.queryForObject("""
                 select id from chat_conversa where dm_primeiro = ? and dm_segundo = ?
                 """, UUID.class, par.primeiro(), par.segundo());

@@ -17,6 +17,13 @@ public class SeguimentoJpa {
     @EmbeddedId
     private Chave id;
 
+    protected SeguimentoJpa() {
+    }
+
+    public SeguimentoJpa(Chave id) {
+        this.id = id;
+    }
+
     @Embeddable
     public record Chave(UUID seguidorId, UUID seguidoId) implements Serializable {}
 }
