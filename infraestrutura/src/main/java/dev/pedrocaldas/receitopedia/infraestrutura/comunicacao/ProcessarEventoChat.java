@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
-import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServico;
+import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasServico;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.ProcessadorEvento;
 
 @Component

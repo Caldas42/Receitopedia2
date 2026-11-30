@@ -9,8 +9,10 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasRepositorio;
-import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServico;
+import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasRepositorioAplicacao;
+import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServicoAplicacao;
+import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasRepositorio;
+import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasServico;
 import dev.pedrocaldas.receitopedia.apresentacao.usuarios.UsuarioPrincipal;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
 
@@ -18,9 +20,11 @@ import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
 @RequestMapping("/backend/pessoas")
 class PessoasControlador {
     private final PessoasServico servico;
+    private final PessoasServicoAplicacao consultas;
 
-    PessoasControlador(PessoasServico servico) {
+    PessoasControlador(PessoasServico servico, PessoasServicoAplicacao consultas) {
         this.servico = servico;
+        this.consultas = consultas;
     }
 
     @Bean
@@ -28,10 +32,15 @@ class PessoasControlador {
         return new PessoasServico(repositorio);
     }
 
+    @Bean
+    static PessoasServicoAplicacao pessoasServicoAplicacao(PessoasRepositorioAplicacao repositorio) {
+        return new PessoasServicoAplicacao(repositorio);
+    }
+
     @GetMapping
-    PessoasServico.Pagina listar(@AuthenticationPrincipal UsuarioPrincipal ator, @RequestParam PessoasRepositorio.Lista lista,
+    PessoasServicoAplicacao.Pagina listar(@AuthenticationPrincipal UsuarioPrincipal ator, @RequestParam PessoasRepositorioAplicacao.Lista lista,
             @RequestParam(defaultValue = "") String busca, @RequestParam(defaultValue = "") String cursor) {
-        return servico.buscar(ator.id(), lista, busca, cursor);
+        return consultas.buscar(ator.id(), lista, busca, cursor);
     }
 
     @GetMapping("/{alvo}/seguimento")
@@ -52,13 +61,13 @@ class PessoasControlador {
     }
 
     @GetMapping("/perfis")
-    List<PessoasRepositorio.IdentidadePerfil> buscarPerfis(@RequestParam(defaultValue = "") String busca) {
-        return servico.buscarPerfis(busca);
+    List<PessoasRepositorioAplicacao.IdentidadePerfil> buscarPerfis(@RequestParam(defaultValue = "") String busca) {
+        return consultas.buscarPerfis(busca);
     }
 
     @GetMapping("/perfis/{dono}")
-    PessoasRepositorio.Perfil perfil(@AuthenticationPrincipal UsuarioPrincipal visitante, @PathVariable UUID dono) {
-        return servico.perfil(visitante == null ? null : visitante.id(), dono);
+    PessoasRepositorioAplicacao.Perfil perfil(@AuthenticationPrincipal UsuarioPrincipal visitante, @PathVariable UUID dono) {
+        return consultas.perfil(visitante == null ? null : visitante.id(), dono);
     }
 
     @PutMapping("/privacidade")
@@ -71,9 +80,9 @@ class PessoasControlador {
     }
 
     @GetMapping("/solicitacoes")
-    PessoasServico.Pagina solicitacoes(@AuthenticationPrincipal UsuarioPrincipal dono,
+    PessoasServicoAplicacao.Pagina solicitacoes(@AuthenticationPrincipal UsuarioPrincipal dono,
             @RequestParam(defaultValue = "") String cursor) {
-        return servico.solicitacoes(dono.id(), cursor);
+        return consultas.solicitacoes(dono.id(), cursor);
     }
 
     @PutMapping("/solicitacoes/{solicitante}")

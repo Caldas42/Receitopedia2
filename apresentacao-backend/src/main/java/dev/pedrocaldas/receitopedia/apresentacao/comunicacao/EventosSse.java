@@ -16,7 +16,7 @@ import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ConversasRepositorio;
 import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.ObservadorEvento;
-import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServico;
+import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasServico;
 import dev.pedrocaldas.receitopedia.apresentacao.usuarios.UsuarioPrincipal;
 
 @RestController

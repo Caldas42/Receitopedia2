@@ -9,14 +9,18 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasRepositorio;
-import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasRepositorio.Lista;
-import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServico;
+import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasRepositorio;
+import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasRepositorioAplicacao;
+import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasRepositorioAplicacao.Lista;
+import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServicoAplicacao;
+import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasServico;
 
 class PessoasServicoTest {
     private final UUID ator = UUID.randomUUID();
     private final PessoasRepositorio repositorio = mock(PessoasRepositorio.class);
     private final PessoasServico pessoas = new PessoasServico(repositorio);
+    private final PessoasRepositorioAplicacao consultas = mock(PessoasRepositorioAplicacao.class);
+    private final PessoasServicoAplicacao listagem = new PessoasServicoAplicacao(consultas);
 
     @Test
     void rejeitaAutoSeguimentoAntesDeAcessarOBanco() {
@@ -26,7 +30,7 @@ class PessoasServicoTest {
 
     @Test
     void normalizaBuscaETrataMetacaracteresComoTexto() {
-        pessoas.buscar(ator, Lista.AMIGOS, "  PÃO_%!  ", "cursor");
-        verify(repositorio).buscar(ator, Lista.AMIGOS, "%pao!_!%!!%", "cursor", 26);
+        listagem.buscar(ator, Lista.AMIGOS, "  PÃO_%!  ", "cursor");
+        verify(consultas).buscar(ator, Lista.AMIGOS, "%pao!_!%!!%", "cursor", 26);
     }
 }

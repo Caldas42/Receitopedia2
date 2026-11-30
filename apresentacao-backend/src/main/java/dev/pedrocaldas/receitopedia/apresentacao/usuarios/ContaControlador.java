@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServico;
+import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServicoAplicacao;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastrarUsuario;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastroDuplicado;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastroInvalido;
@@ -27,9 +27,9 @@ import dev.pedrocaldas.receitopedia.dominio.usuarios.Papel;
 @RequestMapping("/backend")
 class ContaControlador {
     private final CadastrarUsuario cadastro;
-    private final PessoasServico pessoas;
+    private final PessoasServicoAplicacao pessoas;
 
-    ContaControlador(CadastrarUsuario cadastro, PessoasServico pessoas) {
+    ContaControlador(CadastrarUsuario cadastro, PessoasServicoAplicacao pessoas) {
         this.cadastro = cadastro;
         this.pessoas = pessoas;
     }

@@ -16,12 +16,13 @@ import org.springframework.transaction.annotation.Transactional;
 import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.RegistroEventos;
-import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasRepositorio;
-import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServico;
+import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasRepositorioAplicacao;
+import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasRepositorio;
+import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasServico;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
 
 @Repository
-class PessoasJdbc implements PessoasRepositorio {
+class PessoasJdbc implements PessoasRepositorio, PessoasRepositorioAplicacao {
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate consultas;
     private final SeguimentosJdbc seguimentos;

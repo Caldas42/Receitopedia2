@@ -5,38 +5,22 @@ import java.util.UUID;
 
 import dev.pedrocaldas.receitopedia.dominio.receitas.TextosReceitas;
 
-public class PessoasServico {
-    public static final String SEGUIMENTO_ALTERADO = "seguimento.alterado";
+public class PessoasServicoAplicacao {
     private static final int PAGINA = 25;
-    private final PessoasRepositorio repositorio;
+    private final PessoasRepositorioAplicacao repositorio;
 
-    public PessoasServico(PessoasRepositorio repositorio) {
+    public PessoasServicoAplicacao(PessoasRepositorioAplicacao repositorio) {
         this.repositorio = repositorio;
     }
 
-    public void alterarSeguimento(UUID ator, UUID alvo, boolean seguir) {
-        if (ator.equals(alvo)) {
-            throw new IllegalArgumentException("Você não pode seguir a si mesmo.");
-        }
-        repositorio.alterarSeguimento(ator, alvo, seguir);
-    }
-
-    public PessoasRepositorio.EstadoSeguimento estado(UUID ator, UUID alvo) {
-        return repositorio.estado(ator, alvo);
-    }
-
-    public PessoasRepositorio.Perfil perfil(UUID visitante, UUID dono) {
+    public PessoasRepositorioAplicacao.Perfil perfil(UUID visitante, UUID dono) {
         return repositorio.perfil(visitante, dono);
     }
 
-    public List<PessoasRepositorio.IdentidadePerfil> buscarPerfis(String busca) {
+    public List<PessoasRepositorioAplicacao.IdentidadePerfil> buscarPerfis(String busca) {
         String termo = busca.strip();
         validarBusca(termo, "");
         return termo.isEmpty() ? List.of() : repositorio.buscarPerfis(TextosReceitas.normalizar(termo), trechoLiteral(termo), 8);
-    }
-
-    public void alterarPrivacidade(UUID dono, boolean privado) {
-        repositorio.alterarPrivacidade(dono, privado);
     }
 
     public Pagina solicitacoes(UUID dono, String cursor) {
@@ -44,14 +28,7 @@ public class PessoasServico {
         return paginar(repositorio.solicitacoes(dono, cursor, PAGINA + 1));
     }
 
-    public void responderSolicitacao(UUID dono, UUID solicitante, boolean aceitar) {
-        if (dono.equals(solicitante)) {
-            throw new IllegalArgumentException("Você não pode seguir a si mesmo.");
-        }
-        repositorio.responderSolicitacao(dono, solicitante, aceitar);
-    }
-
-    public Pagina buscar(UUID ator, PessoasRepositorio.Lista lista, String busca, String cursor) {
+    public Pagina buscar(UUID ator, PessoasRepositorioAplicacao.Lista lista, String busca, String cursor) {
         String termo = busca.strip();
         validarBusca(termo, cursor);
         return paginar(repositorio.buscar(ator, lista, trechoLiteral(termo), cursor, PAGINA + 1));
@@ -67,11 +44,11 @@ public class PessoasServico {
         return "%" + TextosReceitas.normalizar(termo).replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
     }
 
-    private static Pagina paginar(List<PessoasRepositorio.Pessoa> resultados) {
+    private static Pagina paginar(List<PessoasRepositorioAplicacao.Pessoa> resultados) {
         var itens = resultados.size() > PAGINA ? resultados.subList(0, PAGINA) : resultados;
         var proximo = resultados.size() > PAGINA ? itens.get(PAGINA - 1).cursor() : null;
         return new Pagina(itens, proximo);
     }
 
-    public record Pagina(List<PessoasRepositorio.Pessoa> pessoas, String proximo) {}
+    public record Pagina(List<PessoasRepositorioAplicacao.Pessoa> pessoas, String proximo) {}
 }
