@@ -1,27 +1,19 @@
-package dev.pedrocaldas.receitopedia.aplicacao.comunicacao;
+package dev.pedrocaldas.receitopedia.dominio.comunicacao;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Conversa;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Mensagem;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat.Mensagem;
 import dev.pedrocaldas.receitopedia.dominio.receitas.AlteracaoFotos;
-import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConteudoMensagem;
-import dev.pedrocaldas.receitopedia.dominio.comunicacao.RegrasConversa;
-import dev.pedrocaldas.receitopedia.dominio.receitas.TextosReceitas;
 
 public class ChatServico {
-    public static final int PAGINA = 30;
+    private static final int LIMITE_LEITURAS = 30;
     private final ConversasRepositorio repositorio;
 
     public ChatServico(ConversasRepositorio repositorio) {
         this.repositorio = repositorio;
-    }
-
-    public List<Conversa> listar(UUID ator) {
-        return repositorio.listar(ator);
     }
 
     public Mensagem enviar(UUID ator, UUID conversa, UUID id, String texto, List<byte[]> arquivos) {
@@ -37,24 +29,8 @@ public class ChatServico {
         repositorio.enviar(ator, conversa, id, new ConteudoMensagem(texto, 0, true), List.of());
     }
 
-    public List<Mensagem> historico(UUID ator, UUID conversa, String busca, long antes) {
-        String termo = busca.strip();
-        if (termo.codePointCount(0, termo.length()) > 100 || antes <= 0) {
-            throw new IllegalArgumentException("Informe uma busca de até 100 caracteres e uma página válida.");
-        }
-        String literal = TextosReceitas.normalizar(termo).replace("!", "!!").replace("%", "!%").replace("_", "!_");
-        return repositorio.historico(ator, conversa, "%" + literal + "%", antes);
-    }
-
-    public List<Mensagem> receitasRecebidas(UUID ator, UUID conversa, long antes) {
-        if (antes <= 0) {
-            throw new IllegalArgumentException("Informe uma página válida.");
-        }
-        return repositorio.receitasRecebidas(ator, conversa, antes);
-    }
-
     public void ler(UUID ator, UUID conversa, List<UUID> ids) {
-        if (ids == null || ids.size() > PAGINA || ids.stream().anyMatch(Objects::isNull)) {
+        if (ids == null || ids.size() > LIMITE_LEITURAS || ids.stream().anyMatch(Objects::isNull)) {
             throw new IllegalArgumentException("Informe até 30 identificadores de mensagem.");
         }
         repositorio.ler(ator, conversa, ids.stream().distinct().toList());
@@ -70,10 +46,6 @@ public class ChatServico {
     public UUID criarGrupo(UUID ator, String nome, List<String> membros) {
         var usuarios = nomesDoGrupo(membros);
         return repositorio.criarGrupo(ator, RegrasConversa.nomeGrupo(nome), usuarios);
-    }
-
-    public DadosChat.Grupo grupo(UUID ator, UUID conversa) {
-        return repositorio.grupo(ator, conversa);
     }
 
     public void renomearGrupo(UUID ator, UUID conversa, String nome) {
@@ -103,10 +75,6 @@ public class ChatServico {
             throw new IllegalArgumentException("Informe a versão atual da mensagem.");
         }
         return repositorio.alterar(ator, conversa, mensagem, versao, texto, apagar);
-    }
-
-    public DadosChat.Arquivo anexo(UUID ator, UUID conversa, UUID id, boolean miniatura) {
-        return repositorio.anexo(ator, conversa, id, miniatura);
     }
 
     public static String nomeUsuario(String nome) {

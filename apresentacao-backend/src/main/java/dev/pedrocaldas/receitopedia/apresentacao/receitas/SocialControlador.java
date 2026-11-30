@@ -15,7 +15,7 @@ import dev.pedrocaldas.receitopedia.apresentacao.usuarios.UsuarioPrincipal;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConflitoMensagem;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.OperacaoProibida;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.Compartilhamentos;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.Compartilhamentos;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.Avaliacoes;
 import dev.pedrocaldas.receitopedia.aplicacao.receitas.Comentarios;
 

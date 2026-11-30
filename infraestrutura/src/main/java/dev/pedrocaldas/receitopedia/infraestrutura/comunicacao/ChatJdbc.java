@@ -1,7 +1,7 @@
 package dev.pedrocaldas.receitopedia.infraestrutura.comunicacao;
 
-import static dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.ALTERADA;
-import static dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.ENVIADA;
+import static dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat.ALTERADA;
+import static dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat.ENVIADA;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -20,12 +20,13 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ChatServico;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ConversasRepositorio;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Anexo;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Conversa;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Mensagem;
+import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ChatServicoAplicacao;
+import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ConversasRepositorioAplicacao;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversasRepositorio;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat.Anexo;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat.Conversa;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat.Mensagem;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.RegistroEventos;
 import dev.pedrocaldas.receitopedia.dominio.receitas.NovaFoto;
@@ -45,7 +46,7 @@ import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PersistenceContext;
 
 @Repository
-class ChatJdbc implements ConversasRepositorio {
+class ChatJdbc implements ConversasRepositorio, ConversasRepositorioAplicacao {
     private static final String MENSAGENS = """
             select m.*, u.nome_usuario, s.mensagem_id as compartilhamento, r.id as receita_id,
                 s.visto, r.titulo as receita_titulo, foto.foto_id as receita_foto,
@@ -158,7 +159,7 @@ class ChatJdbc implements ConversasRepositorio {
                 where m.conversa_id = :conversa and (m.processada or m.autor_id = :ator)
                 and (s.mensagem_id is null or s.remetente = :ator or not s.removido)
                 and m.sequencia < :antes
-                """ + filtro + " order by m.sequencia desc limit " + ChatServico.PAGINA,
+                """ + filtro + " order by m.sequencia desc limit " + ChatServicoAplicacao.PAGINA,
                 Map.of("ator", ator, "conversa", conversa, "antes", antes, "trecho", trecho), ChatJdbc::mensagem));
     }
 
@@ -173,7 +174,7 @@ class ChatJdbc implements ConversasRepositorio {
                     and s.destinatario = :ator and not s.removido
                     and m.sequencia < :antes
                 order by m.sequencia desc limit
-                """ + ChatServico.PAGINA, Map.of("ator", ator, "conversa", conversa, "antes", antes), ChatJdbc::mensagem);
+                """ + ChatServicoAplicacao.PAGINA, Map.of("ator", ator, "conversa", conversa, "antes", antes), ChatJdbc::mensagem);
     }
 
     @Override

@@ -4,15 +4,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.Compartilhamentos;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.Compartilhamentos;
 import dev.pedrocaldas.receitopedia.dominio.receitas.ReceitaNaoEncontrada;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ChatServico;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.ChatServico;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.RegistroEventos;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;

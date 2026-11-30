@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ConversasRepositorio;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat;
+import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ConversasRepositorioAplicacao;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.ObservadorEvento;
 import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasServico;
@@ -22,9 +22,9 @@ import dev.pedrocaldas.receitopedia.apresentacao.usuarios.UsuarioPrincipal;
 @RestController
 class EventosSse implements ObservadorEvento {
     private final ConcurrentHashMap<UUID, Set<SseEmitter>> conexoes = new ConcurrentHashMap<>();
-    private final ConversasRepositorio conversas;
+    private final ConversasRepositorioAplicacao conversas;
 
-    EventosSse(ConversasRepositorio conversas) {
+    EventosSse(ConversasRepositorioAplicacao conversas) {
         this.conversas = conversas;
     }
 

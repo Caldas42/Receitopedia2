@@ -15,11 +15,13 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ChatServico;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ConversasRepositorio;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Conversa;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.Mensagem;
+import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ChatServicoAplicacao;
+import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ConversasRepositorioAplicacao;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.ChatServico;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversasRepositorio;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat.Conversa;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat.Mensagem;
 import dev.pedrocaldas.receitopedia.apresentacao.usuarios.UsuarioPrincipal;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConflitoMensagem;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
@@ -29,9 +31,11 @@ import dev.pedrocaldas.receitopedia.dominio.comunicacao.OperacaoProibida;
 @RequestMapping("/backend/chat")
 class ChatControlador {
     private final ChatServico chat;
+    private final ChatServicoAplicacao consultas;
 
-    ChatControlador(ChatServico chat) {
+    ChatControlador(ChatServico chat, ChatServicoAplicacao consultas) {
         this.chat = chat;
+        this.consultas = consultas;
     }
 
     @Bean
@@ -39,21 +43,26 @@ class ChatControlador {
         return new ChatServico(repositorio);
     }
 
+    @Bean
+    static ChatServicoAplicacao chatServicoAplicacao(ConversasRepositorioAplicacao repositorio) {
+        return new ChatServicoAplicacao(repositorio);
+    }
+
     @GetMapping("/conversas")
     List<Conversa> conversas(@AuthenticationPrincipal UsuarioPrincipal ator) {
-        return chat.listar(ator.id());
+        return consultas.listar(ator.id());
     }
 
     @GetMapping("/conversas/{conversa}/mensagens")
     List<Mensagem> historico(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID conversa,
             @RequestParam(defaultValue = "") String busca, @RequestParam(defaultValue = "9223372036854775807") long antes) {
-        return chat.historico(ator.id(), conversa, busca, antes);
+        return consultas.historico(ator.id(), conversa, busca, antes);
     }
 
     @GetMapping("/conversas/{conversa}/receitas-recebidas")
     List<Mensagem> receitasRecebidas(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID conversa,
             @RequestParam(defaultValue = "9223372036854775807") long antes) {
-        return chat.receitasRecebidas(ator.id(), conversa, antes);
+        return consultas.receitasRecebidas(ator.id(), conversa, antes);
     }
 
     @PostMapping(value = "/conversas/{conversa}/mensagens", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -105,7 +114,7 @@ class ChatControlador {
 
     @GetMapping("/conversas/{conversa}/grupo")
     DadosChat.Grupo grupo(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID conversa) {
-        return chat.grupo(ator.id(), conversa);
+        return consultas.grupo(ator.id(), conversa);
     }
 
     @PutMapping("/conversas/{conversa}/grupo")
@@ -153,7 +162,7 @@ class ChatControlador {
     @GetMapping("/conversas/{conversa}/anexos/{anexo}")
     ResponseEntity<byte[]> anexo(@AuthenticationPrincipal UsuarioPrincipal ator, @PathVariable UUID conversa,
             @PathVariable UUID anexo, @RequestParam(defaultValue = "false") boolean miniatura) {
-        var arquivo = chat.anexo(ator.id(), conversa, anexo, miniatura);
+        var arquivo = consultas.anexo(ator.id(), conversa, anexo, miniatura);
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(arquivo.mime())).body(arquivo.bytes());
     }
 

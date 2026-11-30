@@ -9,12 +9,12 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ChatServico;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ConversasRepositorio;
+import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ChatServicoAplicacao;
+import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.ConversasRepositorioAplicacao;
 
 class ChatBuscaTest {
-    private final ConversasRepositorio repositorio = mock(ConversasRepositorio.class);
-    private final ChatServico chat = new ChatServico(repositorio);
+    private final ConversasRepositorioAplicacao repositorio = mock(ConversasRepositorioAplicacao.class);
+    private final ChatServicoAplicacao chat = new ChatServicoAplicacao(repositorio);
     private final UUID ator = UUID.randomUUID();
     private final UUID conversa = UUID.randomUUID();
 

@@ -1,14 +1,14 @@
 package dev.pedrocaldas.receitopedia.infraestrutura.comunicacao;
 
-import static dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.ALTERADA;
-import static dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat.ENVIADA;
+import static dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat.ALTERADA;
+import static dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat.ENVIADA;
 
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
 import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasServico;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.ProcessadorEvento;

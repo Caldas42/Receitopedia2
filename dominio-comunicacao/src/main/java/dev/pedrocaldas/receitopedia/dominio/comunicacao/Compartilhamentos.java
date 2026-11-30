@@ -1,4 +1,4 @@
-package dev.pedrocaldas.receitopedia.aplicacao.comunicacao;
+package dev.pedrocaldas.receitopedia.dominio.comunicacao;
 
 import java.util.List;
 import java.util.UUID;

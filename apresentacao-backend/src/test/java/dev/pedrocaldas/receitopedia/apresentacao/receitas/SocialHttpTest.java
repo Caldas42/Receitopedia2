@@ -17,7 +17,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import dev.pedrocaldas.receitopedia.BackendAplicacao;
-import dev.pedrocaldas.receitopedia.aplicacao.comunicacao.DadosChat;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.ProcessadorEvento;
 import dev.pedrocaldas.receitopedia.apresentacao.ClienteReceitopedia;
