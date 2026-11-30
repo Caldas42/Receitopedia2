@@ -16,8 +16,9 @@ import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConflitoMensagem;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.OperacaoProibida;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.Compartilhamentos;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.Avaliacoes;
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.Comentarios;
+import dev.pedrocaldas.receitopedia.dominio.receitas.Avaliacoes;
+import dev.pedrocaldas.receitopedia.dominio.receitas.Comentarios;
+import dev.pedrocaldas.receitopedia.dominio.receitas.InteracaoReceitaProibida;
 
 @RestController
 @RequestMapping("/backend/social")
@@ -123,8 +124,8 @@ class SocialControlador {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, erro.getMessage());
     }
 
-    @ExceptionHandler(OperacaoProibida.class)
-    ProblemDetail proibido(OperacaoProibida erro) {
+    @ExceptionHandler({OperacaoProibida.class, InteracaoReceitaProibida.class})
+    ProblemDetail proibido(RuntimeException erro) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, erro.getMessage());
     }
 

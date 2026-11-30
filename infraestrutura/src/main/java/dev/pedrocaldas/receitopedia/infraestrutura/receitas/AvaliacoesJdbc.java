@@ -8,7 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.Avaliacoes;
+import dev.pedrocaldas.receitopedia.dominio.receitas.Avaliacoes;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.pedrocaldas.receitopedia.dominio.comunicacao.OperacaoProibida;
+import dev.pedrocaldas.receitopedia.dominio.receitas.RegrasAvaliacao;
 
 @Service
 public class AvaliacoesJdbc implements Avaliacoes {
@@ -60,13 +60,9 @@ public class AvaliacoesJdbc implements Avaliacoes {
 
     @Transactional
     public void avaliar(UUID receita, UUID ator, int nota) {
-        if (nota < 1 || nota > 5) {
-            throw new IllegalArgumentException("A nota deve ser um número inteiro entre 1 e 5.");
-        }
+        RegrasAvaliacao.conferirNota(nota);
         var registro = acesso.exigir(receita, ator, true);
-        if (ator.equals(registro.dono())) {
-            throw new OperacaoProibida("Você não pode avaliar sua própria receita.");
-        }
+        RegrasAvaliacao.conferirAvaliador(ator, registro.dono());
         if (jdbc.update("""
                 update receita_avaliacao set nota = ?, avaliada_em = current_timestamp
                 where receita_id = ? and usuario_id = ?

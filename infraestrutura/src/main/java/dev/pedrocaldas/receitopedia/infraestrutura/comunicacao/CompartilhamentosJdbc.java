@@ -16,7 +16,7 @@ import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.Evento;
 import dev.pedrocaldas.receitopedia.aplicacao.eventos.RegistroEventos;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
-import dev.pedrocaldas.receitopedia.dominio.comunicacao.OperacaoProibida;
+import dev.pedrocaldas.receitopedia.dominio.comunicacao.RegrasCompartilhamento;
 import dev.pedrocaldas.receitopedia.infraestrutura.pessoas.SeguimentosJdbc;
 import dev.pedrocaldas.receitopedia.infraestrutura.receitas.AcessoReceita;
 
@@ -42,13 +42,7 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
 
     @Override
     public List<Resultado> enviar(UUID receita, UUID ator, UUID envio, List<UUID> destinatarios, String mensagem) {
-        if (destinatarios == null || destinatarios.isEmpty()) {
-            throw new IllegalArgumentException("Selecione pelo menos um amigo.");
-        }
-        String texto = mensagem == null ? "" : mensagem.strip();
-        if (texto.length() > 200) {
-            throw new IllegalArgumentException("A mensagem deve ter até 200 caracteres.");
-        }
+        String texto = RegrasCompartilhamento.validarEnvio(destinatarios, mensagem);
         validarReceita(receita, ator, false);
         // Um UUID de envio mantém a mesma mensagem para cada destinatário nas retentativas.
         UUID tentativa = envio == null ? UUID.randomUUID() : envio;
@@ -58,9 +52,7 @@ public class CompartilhamentosJdbc implements Compartilhamentos {
 
     private void validarReceita(UUID receita, UUID ator, boolean travar) {
         var registro = acesso.exigir(receita, ator, travar);
-        if (registro.privada()) {
-            throw new OperacaoProibida("Receitas privadas só podem ser vistas pelo autor.");
-        }
+        RegrasCompartilhamento.conferirReceitaPublica(registro.privada());
     }
 
     private Resultado enviarPara(UUID receita, UUID ator, UUID alvo, UUID envio, String texto) {

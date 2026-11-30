@@ -4,7 +4,7 @@ import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import dev.pedrocaldas.receitopedia.aplicacao.receitas.Comentarios;
+import dev.pedrocaldas.receitopedia.dominio.receitas.Comentarios;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
-import dev.pedrocaldas.receitopedia.dominio.comunicacao.OperacaoProibida;
+import dev.pedrocaldas.receitopedia.dominio.receitas.RegrasComentario;
 
 @Service
 public class ComentariosJdbc implements Comentarios {
@@ -81,27 +81,27 @@ public class ComentariosJdbc implements Comentarios {
     @Transactional
     public UUID criar(UUID receita, UUID ator, UUID pai, String texto) {
         acesso.exigir(receita, ator, true);
-        if (pai != null && comentario(receita, pai).pai() != null) {
-            throw new IllegalArgumentException("Você só pode responder a um comentário principal.");
+        if (pai != null) {
+            RegrasComentario.conferirResposta(comentario(receita, pai).pai());
         }
         UUID id = UUID.randomUUID();
         jdbc.update("insert into receita_comentario (id, receita_id, autor_id, pai_id, texto) values (?, ?, ?, ?, ?)",
-                id, receita, ator, pai, validar(texto));
+                id, receita, ator, pai, RegrasComentario.validarTexto(texto));
         return id;
     }
 
     @Transactional
     public void editar(UUID receita, UUID ator, UUID id, String texto) {
         acesso.exigir(receita, ator, true);
-        exigirAutor(ator.equals(comentario(receita, id).autor()));
+        RegrasComentario.conferirEdicao(ator, comentario(receita, id).autor());
         jdbc.update("update receita_comentario set texto = ?, editado_em = current_timestamp where id = ?",
-                validar(texto), id);
+                RegrasComentario.validarTexto(texto), id);
     }
 
     @Transactional
     public void excluir(UUID receita, UUID ator, UUID id) {
         var registro = acesso.exigir(receita, ator, true);
-        exigirAutor(ator.equals(comentario(receita, id).autor()) || ator.equals(registro.dono()));
+        RegrasComentario.conferirExclusao(ator, comentario(receita, id).autor(), registro.dono());
         jdbc.update("delete from receita_comentario where id = ?", id);
     }
 
@@ -113,18 +113,5 @@ public class ComentariosJdbc implements Comentarios {
                 id, ator) == 0) {
             jdbc.update("insert into receita_comentario_curtida (comentario_id, usuario_id) values (?, ?)", id, ator);
         }
-    }
-
-    private static void exigirAutor(boolean permitido) {
-        if (!permitido) {
-            throw new OperacaoProibida("Você não tem permissão para alterar este comentário.");
-        }
-    }
-
-    private static String validar(String texto) {
-        if (texto == null || texto.isBlank() || texto.length() > 500) {
-            throw new IllegalArgumentException("Escreva um comentário de até 500 caracteres.");
-        }
-        return texto.strip();
     }
 }
