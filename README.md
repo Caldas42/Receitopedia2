@@ -1,5 +1,7 @@
 # Receitopédia
 
+**__ESSA BRANCH É PARA JORGE USAR PARA CORREÇÃO DE FCCPD, COMMITS DO PROJETO ATÉ 19/11__**
+
 A Receitopédia é uma rede social para publicar e descobrir receitas. As pessoas podem buscar receitas por título, categoria ou autor, comentar, avaliar e acompanhar o ranking. Também podem seguir perfis, conversar em mensagens diretas ou grupos e compartilhar receitas com amigos por mensagem.
 
 Integrantes: Arthur de Assis Borges, Guilherme Burle Medeiros, João Danilo Correia Jota e Pedro da Costa Carvalho Caldas.
