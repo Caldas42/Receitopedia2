@@ -1,14 +1,13 @@
 package dev.pedrocaldas.receitopedia.infraestrutura.receitas;
 
 import java.time.OffsetDateTime;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import dev.pedrocaldas.receitopedia.dominio.receitas.Comentarios;
 
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,8 +15,13 @@ import org.springframework.transaction.annotation.Transactional;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
 import dev.pedrocaldas.receitopedia.dominio.receitas.RegrasComentario;
 
+import dev.pedrocaldas.receitopedia.infraestrutura.persistencia.jpa.ProjecoesSql;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Tuple;
+
 @Service
-public class ComentariosJdbc implements Comentarios {
+public class ComentariosJpa implements Comentarios {
     private static final int TAMANHO = 10;
     private static final String CONSULTA = """
             select c.*, u.nome_usuario,
@@ -28,21 +32,21 @@ public class ComentariosJdbc implements Comentarios {
             where c.receita_id = :receita and
             """;
 
-    private final JdbcTemplate jdbc;
-    private final NamedParameterJdbcTemplate consultas;
+    @PersistenceContext
+    private EntityManager entidades;
     private final AcessoReceita acesso;
 
-    ComentariosJdbc(JdbcTemplate jdbc, NamedParameterJdbcTemplate consultas, AcessoReceita acesso) {
-        this.jdbc = jdbc;
-        this.consultas = consultas;
+    ComentariosJpa(AcessoReceita acesso) {
         this.acesso = acesso;
     }
 
-
-    private static final RowMapper<Comentario> COMENTARIO = (rs, i) -> new Comentario(
-            rs.getObject("id", UUID.class), rs.getObject("pai_id", UUID.class), rs.getObject("autor_id", UUID.class),
-            rs.getString("nome_usuario"), rs.getString("texto"), rs.getObject("criado_em", OffsetDateTime.class),
-            rs.getObject("editado_em", OffsetDateTime.class), rs.getLong("curtidas"), rs.getBoolean("curtido"));
+    private static Comentario comentario(Tuple linha) {
+        return new Comentario(ProjecoesSql.uuid(linha, "id"), ProjecoesSql.uuid(linha, "pai_id"),
+                ProjecoesSql.uuid(linha, "autor_id"), linha.get("nome_usuario", String.class),
+                linha.get("texto", String.class), linha.get("criado_em", OffsetDateTime.class),
+                linha.get("editado_em", OffsetDateTime.class), linha.get("curtidas", Number.class).longValue(),
+                linha.get("curtido", Boolean.class));
+    }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Pagina listar(UUID receita, UUID ator, int pagina, Ordem ordem) {
@@ -56,62 +60,67 @@ public class ComentariosJdbc implements Comentarios {
         parametros.put("limite", TAMANHO + 1);
         parametros.put("inicio", (long) pagina * TAMANHO);
         String prioridade = ordem == Ordem.CURTIDOS ? "curtidas desc, " : "";
-        var raizes = consultas.query(CONSULTA + "c.pai_id is null order by " + prioridade
-                + "c.criado_em desc, c.id desc limit :limite offset :inicio", parametros, COMENTARIO);
+        var raizes = ProjecoesSql.listar(entidades, CONSULTA + "c.pai_id is null order by " + prioridade
+                + "c.criado_em desc, c.id desc limit :limite offset :inicio", parametros).stream().map(ComentariosJpa::comentario).toList();
         boolean temProxima = raizes.size() > TAMANHO;
         var escolhidos = temProxima ? raizes.subList(0, TAMANHO) : raizes;
         if (escolhidos.isEmpty()) {
             return new Pagina(List.of(), false);
         }
+        parametros.remove("limite");
+        parametros.remove("inicio");
         parametros.put("pais", escolhidos.stream().map(Comentario::id).toList());
-        var respostas = consultas.query(CONSULTA + "c.pai_id in (:pais) order by c.criado_em, c.id",
-                parametros, COMENTARIO).stream().collect(Collectors.groupingBy(Comentario::pai));
+        var respostas = ProjecoesSql.listar(entidades, CONSULTA + "c.pai_id in (:pais) order by c.criado_em, c.id",
+                parametros).stream().map(ComentariosJpa::comentario).collect(Collectors.groupingBy(Comentario::pai));
         return new Pagina(escolhidos.stream()
                 .map(c -> new Topico(c, respostas.getOrDefault(c.id(), List.of()))).toList(), temProxima);
     }
 
-    private record Referencia(UUID autor, UUID pai) {}
-
-    private Referencia comentario(UUID receita, UUID id) {
-        return jdbc.query("select autor_id, pai_id from receita_comentario where receita_id = ? and id = ?",
-                (rs, i) -> new Referencia(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)), receita, id)
-                .stream().findFirst().orElseThrow(ConversaIndisponivel::new);
+    private ComentarioJpa comentario(UUID receita, UUID id) {
+        var registro = entidades.find(ComentarioJpa.class, id);
+        if (registro == null || !receita.equals(registro.receitaId())) {
+            throw new ConversaIndisponivel();
+        }
+        return registro;
     }
 
     @Transactional
     public UUID criar(UUID receita, UUID ator, UUID pai, String texto) {
         acesso.exigir(receita, ator, true);
         if (pai != null) {
-            RegrasComentario.conferirResposta(comentario(receita, pai).pai());
+            RegrasComentario.conferirResposta(comentario(receita, pai).paiId());
         }
-        UUID id = UUID.randomUUID();
-        jdbc.update("insert into receita_comentario (id, receita_id, autor_id, pai_id, texto) values (?, ?, ?, ?, ?)",
-                id, receita, ator, pai, RegrasComentario.validarTexto(texto));
-        return id;
+        var comentario = new ComentarioJpa(receita, ator, pai, RegrasComentario.validarTexto(texto));
+        entidades.persist(comentario);
+        return comentario.id();
     }
 
     @Transactional
     public void editar(UUID receita, UUID ator, UUID id, String texto) {
         acesso.exigir(receita, ator, true);
-        RegrasComentario.conferirEdicao(ator, comentario(receita, id).autor());
-        jdbc.update("update receita_comentario set texto = ?, editado_em = current_timestamp where id = ?",
-                RegrasComentario.validarTexto(texto), id);
+        var comentario = comentario(receita, id);
+        RegrasComentario.conferirEdicao(ator, comentario.autorId());
+        comentario.editar(RegrasComentario.validarTexto(texto));
     }
 
     @Transactional
     public void excluir(UUID receita, UUID ator, UUID id) {
         var registro = acesso.exigir(receita, ator, true);
-        RegrasComentario.conferirExclusao(ator, comentario(receita, id).autor(), registro.dono());
-        jdbc.update("delete from receita_comentario where id = ?", id);
+        var comentario = comentario(receita, id);
+        RegrasComentario.conferirExclusao(ator, comentario.autorId(), registro.dono());
+        entidades.remove(comentario);
     }
 
     @Transactional
     public void curtir(UUID receita, UUID ator, UUID id) {
         acesso.exigir(receita, ator, true);
         comentario(receita, id);
-        if (jdbc.update("delete from receita_comentario_curtida where comentario_id = ? and usuario_id = ?",
-                id, ator) == 0) {
-            jdbc.update("insert into receita_comentario_curtida (comentario_id, usuario_id) values (?, ?)", id, ator);
+        var chave = new CurtidaComentarioJpa.Chave(id, ator);
+        var curtida = entidades.find(CurtidaComentarioJpa.class, chave);
+        if (curtida == null) {
+            entidades.persist(new CurtidaComentarioJpa(chave));
+        } else {
+            entidades.remove(curtida);
         }
     }
 }
