@@ -15,12 +15,12 @@ export interface DadosReceita {
 }
 
 export function formatarTempo(minutosTotais: number | null): string | null {
-  if (minutosTotais === null) {
+  if (minutosTotais === null || minutosTotais === 0) {
     return null;
   }
   const horas = Math.floor(minutosTotais / 60);
   const minutos = minutosTotais % 60;
-  return [horas ? horas + 'h' : '', minutos || !horas ? minutos + 'min' : ''].filter(Boolean).join(' ');
+  return [horas ? horas + 'h' : '', minutos ? minutos + 'min' : ''].filter(Boolean).join(' ');
 }
 
 export interface ReceitaResumo {
