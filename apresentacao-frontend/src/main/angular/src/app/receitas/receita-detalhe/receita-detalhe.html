@@ -38,6 +38,9 @@
         </div>
       }
     </header>
+    @if (sessao.usuario() && receitaAtual.dono?.id !== sessao.usuario()?.id) {
+      <div class="mb-3"><app-denunciar tipo="RECEITA" [alvo]="receitaAtual.id" /></div>
+    }
     @if (receitaAtual.dados.privada) {
       <p class="text-secondary"><i class="bi bi-lock-fill" aria-hidden="true"></i> Receita privada — somente o autor pode acessá-la.</p>
     } @else {

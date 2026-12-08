@@ -11,11 +11,12 @@ import { AvaliacaoReceita } from './avaliacao-receita';
 import { ComentariosReceita } from './comentarios-receita';
 import { CompartilharReceita } from './compartilhar-receita';
 import { SocialApi } from '../social-api';
+import { Denunciar } from '../../denuncias/denunciar';
 import { TagsReceita } from '../categorias/tags-receita';
 
 @Component({
   selector: 'app-receita-detalhe',
-  imports: [RouterLink, TagsReceita, AvaliacaoReceita, ComentariosReceita, CompartilharReceita],
+  imports: [RouterLink, TagsReceita, AvaliacaoReceita, ComentariosReceita, CompartilharReceita, Denunciar],
   templateUrl: './receita-detalhe.html',
   styleUrl: './receita-detalhe.css',
 })

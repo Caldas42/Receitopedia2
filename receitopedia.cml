@@ -21,6 +21,11 @@ Domain Receitopedia {
         domainVisionStatement = "Encontrar perfis, seguir pessoas e aprovar solicitações de seguimento em perfis privados. Duas pessoas são amigas quando se seguem mutuamente."
     }
 
+    Subdomain ModeracaoDeConteudo {
+        type = SUPPORTING_DOMAIN
+        domainVisionStatement = "Registrar denúncias de receitas e perfis e permitir sua análise por administradores."
+    }
+
     Subdomain MensagensEConversas {
         type = SUPPORTING_DOMAIN
         domainVisionStatement = "Conversar em grupos, trocar mensagens diretas entre amigos e compartilhar receitas nas conversas diretas, com histórico e registros de leitura."
@@ -30,7 +35,11 @@ Domain Receitopedia {
 ContextMap ReceitopediaAtual {
     type = SYSTEM_LANDSCAPE
     state = AS_IS
-    contains Contas, Receitas, Pessoas, Comunicacao
+    contains Contas, Receitas, Pessoas, Comunicacao, Moderacao
+
+    Contas [U] -> [D] Moderacao : IdentidadeEDireitosDeModeracao
+    Receitas [U] -> [D] Moderacao : AcessoAoConteudoDenunciado
+    Pessoas [U] -> [D] Moderacao : IdentidadeDoPerfilDenunciado
 
     Contas [U] -> [D] Receitas : IdentidadeDasInteracoesComReceitas
     Contas [U] -> [D] Pessoas : IdentidadeDasPessoas
@@ -377,5 +386,32 @@ BoundedContext Comunicacao implements MensagensEConversas {
             UUID autorId key
             UUID alvoId key
         }
+    }
+}
+
+BoundedContext Moderacao implements ModeracaoDeConteudo {
+    Aggregate Denuncias {
+        responsibilities = "Registrar denúncias de receitas acessíveis e perfis de terceiros, sem duplicidade por denunciante e alvo.",
+            "Exigir motivo e limitar a descrição a 500 caracteres. Outros motivos exigem descrição.",
+            "Permitir apenas administradores decidirem denúncias pendentes, sem remover conteúdo automaticamente."
+
+        Entity Denuncia {
+            aggregateRoot
+            UUID id key
+            UUID denunciante
+            -TipoDenuncia tipo
+            UUID alvo
+            String nomeAlvo
+            -MotivoDenuncia motivo
+            String descricao
+            -EstadoDenuncia estado
+            String criadaEm
+            UUID moderador nullable
+            String analisadaEm nullable
+        }
+
+        enum TipoDenuncia { RECEITA, PERFIL }
+        enum MotivoDenuncia { CONTEUDO_OFENSIVO, SPAM, CONTEUDO_IMPROPRIO, PERFIL_FALSO, OUTROS }
+        enum EstadoDenuncia { PENDENTE, PROCEDENTE, IMPROCEDENTE }
     }
 }

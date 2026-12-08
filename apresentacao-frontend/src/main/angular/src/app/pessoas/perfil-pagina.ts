@@ -6,11 +6,12 @@ import { catchError, combineLatest, map, of, startWith, Subject, switchMap } fro
 import { SessaoApi } from '../contas/sessao-api';
 import { ReceitaApi, ReceitaResumo } from '../receitas/receita-api';
 import { ReceitaCartoes } from '../receitas/receita-lista/receita-cartoes';
+import { Denunciar } from '../denuncias/denunciar';
 import { Perfil, PessoasApi } from './pessoas-api';
 
 @Component({
   selector: 'app-perfil',
-  imports: [RouterLink, ReceitaCartoes, FormsModule],
+  imports: [RouterLink, ReceitaCartoes, FormsModule, Denunciar],
   templateUrl: './perfil-pagina.html',
 })
 export class PerfilPagina implements OnInit {

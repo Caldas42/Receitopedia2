@@ -9,6 +9,7 @@ import { ContaFormulario } from './contas/conta-formulario';
 import { ConfiguracoesConta } from './contas/configuracoes-conta';
 import { ConfiguracoesPrivacidade } from './contas/configuracoes-privacidade';
 
+import { DenunciasAdmin } from './denuncias/denuncias-admin';
 import { CategoriasAdmin } from './receitas/categorias/categorias-admin';
 
 import { PerfilPagina } from './pessoas/perfil-pagina';
@@ -24,6 +25,7 @@ export const routes: Routes = [
   { path: 'pessoas', component: PessoasPagina, canActivate: [exigeSessao], title: 'Pessoas | Receitopédia' },
   { path: 'perfis/:id', component: PerfilPagina, title: 'Perfil | Receitopédia' },
   { path: 'mensagens', component: ChatPagina, canActivate: [exigeSessao], title: 'Mensagens | Receitopédia' },
+  { path: 'denuncias', component: DenunciasAdmin, canActivate: [exigeAdmin], title: 'Denúncias | Receitopédia' },
   { path: 'categorias', component: CategoriasAdmin, canActivate: [exigeAdmin], title: 'Categorias | Receitopédia' },
   { path: 'ranking', component: RankingReceitas, title: 'Ranking | Receitopédia' },
   { path: 'receitas', component: ReceitaLista, title: 'Receitas | Receitopédia' },

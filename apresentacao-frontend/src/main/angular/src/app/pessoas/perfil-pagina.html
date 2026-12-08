@@ -25,6 +25,9 @@
         <a class="btn btn-primary" routerLink="/entrar">Seguir</a>
       }
     </div>
+    @if (usuario() && usuario()?.id !== pessoa.id) {
+      <div class="mb-3"><app-denunciar tipo="PERFIL" [alvo]="pessoa.id" /></div>
+    }
     @if (pessoa.visivel) {
       <div class="superficie mb-3 d-flex gap-3 align-items-center">
         @if (pessoa.fotoPerfil) {

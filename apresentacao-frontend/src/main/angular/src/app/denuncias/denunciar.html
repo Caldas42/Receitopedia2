@@ -1,0 +1,23 @@
+@if (!aberto()) {
+  <button type="button" class="btn btn-sm btn-outline-danger" (click)="abrir()" [disabled]="enviando()">
+    <i class="bi bi-flag" aria-hidden="true"></i> Denunciar {{ tipo() === 'RECEITA' ? 'receita' : 'perfil' }}
+  </button>
+}
+@if (feedback()) { <p class="alert alert-success mt-2" role="status">{{ feedback() }}</p> }
+@if (aberto()) {
+  <form class="superficie mt-2 mb-3" (ngSubmit)="enviar()">
+    <h2 class="h5">Enviar denúncia</h2>
+    <label class="form-label" for="motivo-denuncia">Motivo</label>
+    <select id="motivo-denuncia" name="motivo" class="form-select mb-2" [(ngModel)]="motivo" required>
+      <option value="">Selecione um motivo</option>
+      @for (item of motivos(); track item.valor) { <option [value]="item.valor">{{ item.rotulo }}</option> }
+    </select>
+    <label class="form-label" for="descricao-denuncia">Descrição (obrigatória para Outros)</label>
+    <textarea id="descricao-denuncia" name="descricao" class="form-control mb-2" rows="3" maxlength="500" [(ngModel)]="descricao" [required]="motivo === 'OUTROS'"></textarea>
+    @if (falha()) { <p class="alert alert-danger" role="alert">{{ falha() }}</p> }
+    <div class="d-flex gap-2">
+      <button class="btn btn-danger" type="submit" [disabled]="enviando() || !motivo || (motivo === 'OUTROS' && !descricao.trim())">Enviar</button>
+      <button class="btn btn-outline-secondary" type="button" (click)="aberto.set(false)" [disabled]="enviando()">Cancelar</button>
+    </div>
+  </form>
+}
