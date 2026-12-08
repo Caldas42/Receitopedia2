@@ -74,6 +74,7 @@ BoundedContext Receitas implements GerenciamentoDeReceitas, InteracoesComReceita
         responsibilities = "Exigir título, ingredientes e etapas de preparo. Só o autor pode editar ou remover.",
             "Manter até cinco fotos em ordem, com a principal na primeira posição, e até cinco categorias sem repetição.",
             "Receitas privadas aparecem em Minhas Receitas. Só o autor pode consultar o detalhe e as fotos.",
+            "O autor pode alterar somente a privacidade de uma receita, preservando seus dados, fotos e categorias e respeitando a versão atual.",
             "Receitas públicas de um perfil privado ficam disponíveis ao dono e a quem o segue."
 
         Entity Receita {

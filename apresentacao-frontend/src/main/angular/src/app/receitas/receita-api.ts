@@ -103,6 +103,10 @@ export class ReceitaApi {
     return partes;
   }
 
+  alterarPrivacidade(id: string, versao: number, privada: boolean) {
+    return this.http.put<Receita>(this.url + '/' + encodeURIComponent(id) + '/privacidade', { versao, privada });
+  }
+
   remover(id: string, versao: number) {
     return this.http.delete<void>(this.url + '/' + encodeURIComponent(id), { params: { versao } });
   }

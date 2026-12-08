@@ -1,0 +1,22 @@
+<h1 class="mb-4">Configurações de privacidade</h1>
+@if (usuario(); as pessoa) {
+  <section class="superficie formulario-conta mb-3">
+    <h2 class="h4">Visibilidade do perfil</h2>
+    <p>Seu perfil está <strong>{{ pessoa.perfilPrivado ? 'privado' : 'público' }}</strong>.</p>
+    <div class="mb-3">
+      <button class="btn btn-outline-secondary me-2" type="button" [disabled]="enviando() || !pessoa.perfilPrivado" (click)="salvar(false)">Público</button>
+      <button class="btn btn-outline-secondary" type="button" [disabled]="enviando() || pessoa.perfilPrivado" (click)="salvar(true)">Privado</button>
+    </div>
+    <p><strong>Público:</strong> qualquer visitante pode ver seus dados públicos e receitas públicas.</p>
+    <p><strong>Privado:</strong> visitantes não aprovados veem apenas seu nome de usuário e a indicação de privacidade. Seguidores aprovados e você podem ver os dados públicos e receitas públicas.</p>
+    @if (sucesso()) { <p class="alert alert-success" role="status">Privacidade atualizada.</p> }
+    @if (falha()) { <p class="alert alert-danger" role="alert">Não foi possível atualizar a privacidade.</p> }
+    <a [routerLink]="['/perfis', pessoa.id]">Ver meu perfil</a>
+  </section>
+  <section class="superficie formulario-conta">
+    <h2 class="h4">Visibilidade das receitas</h2>
+    <p>Uma receita privada só pode ser vista por seu autor, mesmo quando o perfil é público.</p>
+    <p>Uma receita pública segue as regras de visibilidade do perfil. Altere a visibilidade de cada receita na página de detalhes.</p>
+    <a class="btn btn-outline-secondary" routerLink="/minhas-receitas">Gerenciar minhas receitas</a>
+  </section>
+}

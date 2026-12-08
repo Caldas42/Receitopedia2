@@ -133,6 +133,14 @@ public class ReceitaControlador {
                 prepararFotos(formulario, arquivos), formulario.categorias());
     }
 
+    @PutMapping("/{id}/privacidade")
+    public Receita alterarPrivacidade(@PathVariable UUID id, @RequestBody Privacidade dados,
+            @AuthenticationPrincipal UsuarioPrincipal usuario) {
+        return receitas.alterarPrivacidade(id, dados.versao(), usuario.id(), dados.privada());
+    }
+
+    record Privacidade(Long versao, Boolean privada) {}
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remover(@PathVariable UUID id, @RequestParam Long versao,
             @AuthenticationPrincipal UsuarioPrincipal usuario) {

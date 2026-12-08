@@ -36,6 +36,7 @@ export class ReceitaDetalhe implements OnInit {
   protected readonly carregando = signal(true);
   protected readonly confirmando = signal(false);
   protected readonly removendo = signal(false);
+  protected readonly alterandoPrivacidade = signal(false);
   protected readonly falha = signal('');
   protected readonly falhaCompartilhamento = signal('');
   protected readonly conflito = signal(false);
@@ -165,6 +166,21 @@ export class ReceitaDetalhe implements OnInit {
         this.navegarFoto(horizontal > 0 ? -1 : 1);
       }
     }
+  }
+
+  protected alternarPrivacidade(receita: Receita) {
+    if (this.alterandoPrivacidade() || this.removendo() || this.conflito()) return;
+    this.alterandoPrivacidade.set(true);
+    this.falha.set('');
+    this.api.alterarPrivacidade(receita.id, receita.versao, !receita.dados.privada).pipe(
+      takeUntilDestroyed(this.destroyRef), finalize(() => this.alterandoPrivacidade.set(false)),
+    ).subscribe({
+      next: atualizada => this.receita.set(atualizada),
+      error: erro => {
+        this.conflito.set(erro.status === 409);
+        this.falha.set(mensagemDeErro(erro, 'Não foi possível alterar a privacidade.'));
+      },
+    });
   }
 
   protected remover(receita: Receita) {

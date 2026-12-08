@@ -23,6 +23,22 @@ public class ReceitaServico {
         return repositorio.editar(id, validarVersao(versao), usuarioId, dados, fotos, selecionarCategorias(categorias));
     }
 
+    public Receita alterarPrivacidade(UUID id, Long versao, UUID usuarioId, Boolean privada) {
+        if (privada == null) {
+            throw new IllegalArgumentException("Informe se a receita é privada.");
+        }
+        long versaoEsperada = validarVersao(versao);
+        Receita atual = visualizar(id);
+        AutorReceita.exigirAutoria(atual.dono(), usuarioId);
+        if (atual.versao() != versaoEsperada) {
+            throw new ReceitaDesatualizada();
+        }
+        DadosReceita dados = atual.dados();
+        return repositorio.editar(id, versaoEsperada, usuarioId,
+                new DadosReceita(dados.titulo(), dados.descricao(), dados.ingredientes(), dados.etapas(), dados.tempoPreparo(), privada),
+                null, null);
+    }
+
     public void remover(UUID id, Long versao, UUID usuarioId) {
         repositorio.remover(id, validarVersao(versao), usuarioId);
     }

@@ -23,9 +23,15 @@
           <a class="btn btn-outline-secondary" [routerLink]="['/receitas', receitaAtual.id, 'editar']">
             <i class="bi bi-pencil" aria-hidden="true"></i> Editar
           </a>
+          <button class="btn btn-outline-secondary" type="button"
+                  [disabled]="alterandoPrivacidade() || removendo() || conflito() || confirmando()"
+                  (click)="alternarPrivacidade(receitaAtual)">
+            <i [class]="receitaAtual.dados.privada ? 'bi bi-unlock' : 'bi bi-lock'" aria-hidden="true"></i>
+            {{ receitaAtual.dados.privada ? 'Tornar pública' : 'Tornar privada' }}
+          </button>
           @if (!confirmando()) {
             <button class="btn btn-outline-danger" type="button" (click)="confirmando.set(true)"
-                    [disabled]="conflito()">
+                    [disabled]="conflito() || alterandoPrivacidade()">
               Remover
             </button>
           }
@@ -33,7 +39,9 @@
       }
     </header>
     @if (receitaAtual.dados.privada) {
-      <p class="text-secondary">Receita privada</p>
+      <p class="text-secondary"><i class="bi bi-lock-fill" aria-hidden="true"></i> Receita privada — somente o autor pode acessá-la.</p>
+    } @else {
+      <p class="text-secondary"><i class="bi bi-unlock" aria-hidden="true"></i> Receita pública — sujeita à privacidade do perfil do autor.</p>
     }
     @if (sessao.usuario() && !receitaAtual.dados.privada) {
       <div class="mb-3"><app-compartilhar-receita [receita]="receitaAtual.id" /></div>
