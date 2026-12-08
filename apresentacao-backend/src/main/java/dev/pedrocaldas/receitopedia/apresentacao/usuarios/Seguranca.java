@@ -63,6 +63,7 @@ class Seguranca {
                 .exceptionHandling(excecoes -> excecoes.authenticationEntryPoint(
                         (requisicao, resposta, erro) -> resposta.setStatus(SC_UNAUTHORIZED)))
                 .authorizeHttpRequests(acesso -> acesso
+                        .requestMatchers("/backend/preparadas", "/backend/preparadas/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/backend/denuncias").authenticated()
                         .requestMatchers("/backend/denuncias", "/backend/denuncias/**").hasRole(Papel.ADMIN.name())
                         .requestMatchers(HttpMethod.GET, "/backend/pessoas/perfis", "/backend/pessoas/perfis/*").permitAll()

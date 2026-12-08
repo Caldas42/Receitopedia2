@@ -13,7 +13,7 @@ Domain Receitopedia {
 
     Subdomain InteracoesComReceitas {
         type = SUPPORTING_DOMAIN
-        domainVisionStatement = "Comentar, responder, curtir comentários e avaliar receitas. Descobrir receitas bem avaliadas no ranking."
+        domainVisionStatement = "Comentar, responder, curtir comentários, avaliar e registrar receitas preparadas. Descobrir receitas bem avaliadas no ranking."
     }
 
     Subdomain RelacionamentosEntrePessoas {
@@ -167,6 +167,19 @@ BoundedContext Receitas implements GerenciamentoDeReceitas, InteracoesComReceita
         Entity CurtidaComentario {
             "O identificador do comentário e o do usuário formam um par único."
             UUID usuarioId key
+        }
+    }
+
+    Aggregate PreparosDeReceitas {
+        responsibilities = "Registrar ou desfazer o preparo de uma receita acessível, uma vez por usuário e receita.",
+            "Manter a data da marcação original e listar o histórico pessoal apenas de receitas acessíveis.",
+            "Contar somente preparos de perfis visíveis ao visitante autenticado. Excluir os registros quando a receita é removida."
+
+        Entity ReceitaPreparada {
+            aggregateRoot
+            UUID receitaId key
+            UUID usuarioId key
+            Instant preparadaEm
         }
     }
 

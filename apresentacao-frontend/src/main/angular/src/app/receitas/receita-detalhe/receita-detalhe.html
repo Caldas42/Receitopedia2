@@ -46,6 +46,9 @@
     } @else {
       <p class="text-secondary"><i class="bi bi-unlock" aria-hidden="true"></i> Receita pública — sujeita à privacidade do perfil do autor.</p>
     }
+    @if (sessao.usuario()) {
+      <app-receita-preparada [receita]="receitaAtual.id" />
+    }
     @if (sessao.usuario() && !receitaAtual.dados.privada) {
       <div class="mb-3"><app-compartilhar-receita [receita]="receitaAtual.id" /></div>
     }
