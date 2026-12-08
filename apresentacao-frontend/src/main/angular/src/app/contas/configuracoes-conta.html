@@ -1,0 +1,40 @@
+<h1 class="mb-4">Configurações da conta</h1>
+@if (carregando()) { <p role="status">Carregando conta…</p> }
+@if (aviso()) { <p class="alert alert-danger" role="alert">{{ aviso() }}</p> }
+@if (carregado()) {
+  <form class="superficie formulario-conta" [formGroup]="formulario" (ngSubmit)="salvar()">
+    <fieldset [disabled]="enviando()">
+      <div class="mb-3">
+        <label for="conta-email" class="form-label">E-mail</label>
+        <input id="conta-email" class="form-control" type="email" required formControlName="email" autocomplete="username" />
+        @if (campos()['email']; as erro) { <div class="text-danger">{{ erro }}</div> }
+      </div>
+      <div class="mb-3">
+        <label for="conta-nome" class="form-label">Nome de usuário</label>
+        <input id="conta-nome" class="form-control" required formControlName="nomeUsuario" autocomplete="nickname" />
+        @if (campos()['nomeUsuario']; as erro) { <div class="text-danger">{{ erro }}</div> }
+      </div>
+      <div class="mb-3">
+        <label for="senha-atual" class="form-label">Senha atual</label>
+        <input id="senha-atual" class="form-control" type="password" required formControlName="senhaAtual" autocomplete="current-password" />
+        @if (campos()['senhaAtual']; as erro) { <div class="text-danger">{{ erro }}</div> }
+      </div>
+      <div class="mb-3">
+        <label for="nova-senha" class="form-label">Nova senha (opcional)</label>
+        <input id="nova-senha" class="form-control" type="password" formControlName="novaSenha" autocomplete="new-password" />
+        <div class="form-text">Deixe em branco para manter a senha atual. Use pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo.</div>
+        @if (campos()['senha']; as erro) { <div class="text-danger">{{ erro }}</div> }
+      </div>
+      <div class="mb-3">
+        <label for="confirmar-senha" class="form-label">Confirmar nova senha</label>
+        <input id="confirmar-senha" class="form-control" type="password" formControlName="confirmarSenha" autocomplete="new-password" />
+        @if (campos()['confirmarSenha']; as erro) { <div class="text-danger">{{ erro }}</div> }
+      </div>
+      <p class="form-text">Após salvar, entre novamente na sua conta.</p>
+      <div class="acoes align-items-center">
+        <button type="submit" class="btn btn-primary" [disabled]="formulario.invalid">Salvar alterações</button>
+        <a [routerLink]="['/perfis', usuario()?.id]">Cancelar</a>
+      </div>
+    </fieldset>
+  </form>
+}

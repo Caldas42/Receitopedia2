@@ -21,6 +21,10 @@ public class PessoasServico {
         return repositorio.estado(ator, alvo);
     }
 
+    public void editarPerfil(UUID dono, DadosPerfil dados) {
+        repositorio.editarPerfil(dono, dados);
+    }
+
     public void alterarPrivacidade(UUID dono, boolean privado) {
         repositorio.alterarPrivacidade(dono, privado);
     }

@@ -2,6 +2,9 @@
 @if (contaCriada) {
   <p class="alert alert-success" role="status">Conta criada. Entre com seu e-mail e senha.</p>
 }
+@if (contaAlterada) {
+  <p class="alert alert-success" role="status">Dados da conta atualizados. Entre novamente com suas credenciais.</p>
+}
 <form class="superficie formulario-conta" [formGroup]="formulario" (ngSubmit)="enviar()">
   <fieldset [disabled]="enviado()">
     <div class="mb-3">

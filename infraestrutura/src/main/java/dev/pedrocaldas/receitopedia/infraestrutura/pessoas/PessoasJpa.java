@@ -14,6 +14,7 @@ import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasRepositorioAplicaca
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.DadosChat;
 import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasRepositorio;
+import dev.pedrocaldas.receitopedia.dominio.pessoas.DadosPerfil;
 import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasServico;
 import dev.pedrocaldas.receitopedia.infraestrutura.comunicacao.ConversaJpa;
 import dev.pedrocaldas.receitopedia.infraestrutura.comunicacao.MembroJpa;
@@ -54,8 +55,9 @@ class PessoasJpa implements PessoasRepositorio, PessoasRepositorioAplicacao {
             throw new ConversaIndisponivel();
         }
         var estado = visitante == null ? new EstadoSeguimento(false, false) : estado(visitante, dono);
-        return new Perfil(dono, perfil.nomeUsuario(), perfil.perfilPrivado(),
-                !perfil.perfilPrivado() || Objects.equals(visitante, dono) || estado.seguindo(), estado);
+        boolean visivel = !perfil.perfilPrivado() || Objects.equals(visitante, dono) || estado.seguindo();
+        return new Perfil(dono, perfil.nomeUsuario(), perfil.perfilPrivado(), visivel, estado,
+                visivel ? perfil.nomeExibicao() : "", visivel ? perfil.biografia() : "", visivel ? perfil.fotoPerfil() : "");
     }
 
     @Override
@@ -66,6 +68,13 @@ class PessoasJpa implements PessoasRepositorio, PessoasRepositorioAplicacao {
                 """, Tuple.class).setParameter("trecho", trecho).setParameter("nomeExato", nomeExato).setMaxResults(limite)
                 .getResultList().stream().map(u -> new IdentidadePerfil(u.get(0, UUID.class), u.get(1, String.class),
                         u.get(2, Boolean.class))).toList();
+    }
+
+    @Override
+    @Transactional
+    public void editarPerfil(UUID dono, DadosPerfil dados) {
+        seguimentos.travarUsuarios(List.of(dono));
+        entidades.find(UsuarioJpa.class, dono).editarPerfil(dados.nomeExibicao(), dados.biografia(), dados.fotoPerfil());
     }
 
     @Override

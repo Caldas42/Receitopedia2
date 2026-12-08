@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastrarUsuario;
+import dev.pedrocaldas.receitopedia.dominio.usuarios.EditarConta;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.UsuarioRepositorio;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.DadosCadastro;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.Papel;
@@ -40,6 +41,11 @@ class Seguranca {
     }
 
     @Bean
+    EditarConta editarConta(UsuarioRepositorio repositorio, PasswordEncoder encoder) {
+        return new EditarConta(repositorio, encoder::matches, encoder::encode);
+    }
+
+    @Bean
     UserDetailsService credenciais(UsuarioRepositorio repositorio) {
         return email -> repositorio.encontrarPorEmail(DadosCadastro.normalizarEmail(email))
                 .map(UsuarioPrincipal::new)
@@ -58,7 +64,7 @@ class Seguranca {
                         (requisicao, resposta, erro) -> resposta.setStatus(SC_UNAUTHORIZED)))
                 .authorizeHttpRequests(acesso -> acesso
                         .requestMatchers(HttpMethod.GET, "/backend/pessoas/perfis", "/backend/pessoas/perfis/*").permitAll()
-                        .requestMatchers("/backend/sessao", "/backend/receitas/minhas", "/backend/chat/**", "/backend/pessoas", "/backend/pessoas/**").authenticated()
+                        .requestMatchers("/backend/conta", "/backend/sessao", "/backend/receitas/minhas", "/backend/chat/**", "/backend/pessoas", "/backend/pessoas/**").authenticated()
                         .requestMatchers("/backend/social/compartilhamentos/**",
                                 "/backend/social/minhas-avaliacoes").authenticated()
                         .requestMatchers(HttpMethod.POST, "/backend/social/**").authenticated()

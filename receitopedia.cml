@@ -50,7 +50,8 @@ ContextMap ReceitopediaAtual {
 BoundedContext Contas implements CadastroEAutenticacao {
     Aggregate CadastroDeUsuarios {
         responsibilities = "Manter e-mail e nome de usuário únicos, sem diferenciar maiúsculas e minúsculas.",
-            "Guardar o hash da senha. Novas contas começam com o papel USER."
+            "Guardar o hash da senha. Novas contas começam com o papel USER.",
+            "Exigir a senha atual para atualizar as credenciais e encerrar as sessões anteriores."
 
         Entity Usuario {
             aggregateRoot
@@ -206,6 +207,9 @@ BoundedContext Pessoas implements RelacionamentosEntrePessoas {
             "Usa a mesma identidade do usuário em Contas."
             UUID usuarioId key
             String nomeUsuario
+            String nomeExibicao
+            String biografia
+            String fotoPerfil
             "Começa público."
             boolean privado
         }

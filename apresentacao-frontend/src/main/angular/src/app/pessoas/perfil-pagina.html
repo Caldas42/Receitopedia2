@@ -7,10 +7,12 @@
         @if (pessoa.perfilPrivado) {
           <i class="bi bi-lock-fill" role="img" aria-label="Perfil privado"></i>
         }
-        Receitas de {{ pessoa.nomeUsuario }}
+        {{ pessoa.nomeExibicao || pessoa.nomeUsuario }}
       </h1>
       @if (usuario(); as conta) {
-        @if (conta.id !== pessoa.id) {
+        @if (conta.id === pessoa.id) {
+          <button type="button" class="btn btn-outline-primary" (click)="iniciarEdicao(pessoa)">Editar perfil</button>
+        } @else {
           <button type="button" class="btn" [class.btn-primary]="!pessoa.seguimento.seguindo && !pessoa.seguimento.solicitado"
                   [class.btn-outline-secondary]="pessoa.seguimento.seguindo || pessoa.seguimento.solicitado"
                   [disabled]="alterando()" [attr.title]="pessoa.seguimento.solicitado ? 'Cancelar solicitação' : null"
@@ -23,6 +25,39 @@
         <a class="btn btn-primary" routerLink="/entrar">Seguir</a>
       }
     </div>
+    @if (pessoa.visivel) {
+      <div class="superficie mb-3 d-flex gap-3 align-items-center">
+        @if (pessoa.fotoPerfil) {
+          <img [src]="pessoa.fotoPerfil" alt="Foto de perfil" class="rounded-circle" width="96" height="96" style="object-fit: cover">
+        } @else {
+          <i class="bi bi-person-circle display-4" aria-hidden="true"></i>
+        }
+        <div>
+          <p class="text-muted mb-1">&#64;{{ pessoa.nomeUsuario }}</p>
+          @if (pessoa.biografia) { <p class="mb-0 text-break">{{ pessoa.biografia }}</p> }
+        </div>
+      </div>
+    }
+    @if (editando() && usuario()?.id === pessoa.id) {
+      <form class="superficie mb-3" (ngSubmit)="salvarPerfil()">
+        <h2>Editar perfil</h2>
+        <label for="nome-exibicao" class="form-label">Nome de exibição</label>
+        <input id="nome-exibicao" name="nomeExibicao" class="form-control mb-2" maxlength="80" [(ngModel)]="nomeExibicao">
+        <label for="bio" class="form-label">Biografia</label>
+        <textarea id="bio" name="biografia" class="form-control mb-2" maxlength="500" [(ngModel)]="biografia"></textarea>
+        <label for="foto-perfil" class="form-label">Foto (PNG ou JPEG, até 512 KB)</label>
+        <input id="foto-perfil" type="file" accept="image/png,image/jpeg" class="form-control mb-2" (change)="escolherFoto($event)" [disabled]="salvando()">
+        @if (fotoPerfil) {
+          <img [src]="fotoPerfil" alt="Prévia da foto" width="64" height="64" class="rounded-circle me-2" style="object-fit: cover">
+          <button type="button" class="btn btn-outline-danger" (click)="fotoPerfil = ''" [disabled]="salvando()">Remover foto</button>
+        }
+        @if (falhaEdicao()) { <p class="alert alert-danger mt-2" role="alert">{{ falhaEdicao() }}</p> }
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-primary" [disabled]="salvando()">Salvar</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="editando.set(false)" [disabled]="salvando()">Cancelar</button>
+        </div>
+      </form>
+    }
     @if (falhaSeguimento()) {
       <p class="alert alert-danger" role="alert">{{ falhaSeguimento() }}</p>
     }

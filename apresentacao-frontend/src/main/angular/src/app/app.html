@@ -26,6 +26,7 @@
         <summary>{{ usuario.nomeUsuario }}</summary>
         <div class="menu-conta-opcoes">
           <a class="btn btn-outline-secondary" [routerLink]="['/perfis', usuario.id]">Meu perfil</a>
+          <a class="btn btn-outline-secondary" routerLink="/configuracoes-conta">Configurações da conta</a>
           <button class="btn btn-outline-secondary" type="button" [disabled]="alterandoPrivacidade()"
                   (click)="alternarPrivacidade(!usuario.perfilPrivado)">
             <i [class]="usuario.perfilPrivado ? 'bi bi-lock' : 'bi bi-unlock'" aria-hidden="true"></i>

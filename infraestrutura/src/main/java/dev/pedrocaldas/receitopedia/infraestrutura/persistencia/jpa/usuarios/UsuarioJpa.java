@@ -36,6 +36,25 @@ public class UsuarioJpa {
     @Column(nullable = false)
     private boolean perfilPrivado;
 
+    @Column(nullable = false, length = 80)
+    private String nomeExibicao = "";
+
+    @Column(nullable = false, length = 500)
+    private String biografia = "";
+
+    @Column(nullable = false, columnDefinition = "text")
+    private String fotoPerfil = "";
+
+    public String nomeExibicao() { return nomeExibicao; }
+    public String biografia() { return biografia; }
+    public String fotoPerfil() { return fotoPerfil; }
+
+    public void editarPerfil(String nome, String bio, String foto) {
+        nomeExibicao = nome;
+        biografia = bio;
+        fotoPerfil = foto;
+    }
+
     protected UsuarioJpa() {
     }
 

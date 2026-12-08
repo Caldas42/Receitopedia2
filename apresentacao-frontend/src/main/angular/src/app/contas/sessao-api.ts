@@ -22,6 +22,16 @@ export class SessaoApi {
     );
   }
 
+  dadosConta() {
+    return this.http.get<{ email: string; nomeUsuario: string }>('/backend/conta');
+  }
+
+  editarConta(email: string, nomeUsuario: string, senhaAtual: string, novaSenha: string) {
+    return this.http.put<void>('/backend/conta', { email, nomeUsuario, senhaAtual, novaSenha }).pipe(
+      tap(() => this.estado.set(null)),
+    );
+  }
+
   cadastrar(email: string, nomeUsuario: string, senha: string) {
     return this.http.post<void>('/backend/usuarios', { email, nomeUsuario, senha });
   }

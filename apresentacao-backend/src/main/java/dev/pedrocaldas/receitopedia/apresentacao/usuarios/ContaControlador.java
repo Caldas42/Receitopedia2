@@ -8,6 +8,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
+import org.springframework.web.bind.annotation.PutMapping;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServicoAplicacao;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastrarUsuario;
+import dev.pedrocaldas.receitopedia.dominio.usuarios.EditarConta;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastroDuplicado;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.CadastroInvalido;
 import dev.pedrocaldas.receitopedia.dominio.usuarios.Papel;
@@ -29,9 +36,38 @@ class ContaControlador {
     private final CadastrarUsuario cadastro;
     private final PessoasServicoAplicacao pessoas;
 
-    ContaControlador(CadastrarUsuario cadastro, PessoasServicoAplicacao pessoas) {
+    private final EditarConta editarConta;
+    private final FindByIndexNameSessionRepository<? extends Session> sessoes;
+
+    ContaControlador(CadastrarUsuario cadastro, PessoasServicoAplicacao pessoas, EditarConta editarConta,
+            FindByIndexNameSessionRepository<? extends Session> sessoes) {
         this.cadastro = cadastro;
         this.pessoas = pessoas;
+        this.editarConta = editarConta;
+        this.sessoes = sessoes;
+    }
+
+    @GetMapping("/conta")
+    DadosConta conta(@AuthenticationPrincipal UsuarioPrincipal pessoa) {
+        var usuario = editarConta.consultar(pessoa.id());
+        return new DadosConta(usuario.email(), usuario.nomeUsuario());
+    }
+
+    @PutMapping("/conta")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void editar(@AuthenticationPrincipal UsuarioPrincipal pessoa, @RequestBody Edicao formulario,
+            HttpServletRequest requisicao, HttpServletResponse resposta) {
+        var anterior = editarConta.executar(pessoa.id(), formulario.email(), formulario.nomeUsuario(),
+                formulario.senhaAtual(), formulario.novaSenha());
+        new SecurityContextLogoutHandler().logout(requisicao, resposta, null);
+        sessoes.findByPrincipalName(anterior.email()).keySet().forEach(sessoes::deleteById);
+    }
+
+    record DadosConta(String email, String nomeUsuario) {}
+
+    record Edicao(String email, String nomeUsuario, String senhaAtual, String novaSenha) {
+        @Override
+        public String toString() { return "Edicao"; }
     }
 
     @PostMapping("/usuarios")

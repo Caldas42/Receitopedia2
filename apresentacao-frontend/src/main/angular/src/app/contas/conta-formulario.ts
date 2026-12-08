@@ -52,5 +52,6 @@ export class ContaFormulario {
     });
   }
 
+  protected readonly contaAlterada = this.rota.snapshot.queryParamMap.get('conta') === 'alterada';
   protected readonly contaCriada = this.rota.snapshot.queryParamMap.get('cadastro') === 'feito';
 }

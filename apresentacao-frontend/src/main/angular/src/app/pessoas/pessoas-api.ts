@@ -15,6 +15,9 @@ export interface EstadoSeguimento {
 
 export interface Perfil extends IdentidadePerfil {
   visivel: boolean;
+  nomeExibicao: string;
+  biografia: string;
+  fotoPerfil: string;
   seguimento: EstadoSeguimento;
 }
 
@@ -41,6 +44,10 @@ export class PessoasApi {
 
   perfil(id: string) {
     return this.http.get<Perfil>(this.url + '/perfis/' + encodeURIComponent(id));
+  }
+
+  editarPerfil(dados: Pick<Perfil, 'nomeExibicao' | 'biografia' | 'fotoPerfil'>) {
+    return firstValueFrom(this.http.put<void>(this.url + '/meu-perfil', dados));
   }
 
   solicitacoes(cursor = '') {

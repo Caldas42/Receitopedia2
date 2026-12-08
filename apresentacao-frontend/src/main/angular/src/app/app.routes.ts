@@ -6,6 +6,7 @@ import { ReceitaLista } from './receitas/receita-lista/receita-lista';
 
 import { exigeAdmin, exigeSessao } from './contas/sessao-guard';
 import { ContaFormulario } from './contas/conta-formulario';
+import { ConfiguracoesConta } from './contas/configuracoes-conta';
 
 import { CategoriasAdmin } from './receitas/categorias/categorias-admin';
 
@@ -17,6 +18,7 @@ export const routes: Routes = [
   { path: '', redirectTo: 'receitas', pathMatch: 'full' },
   { path: 'entrar', component: ContaFormulario, title: 'Entrar | Receitopédia' },
   { path: 'cadastro', component: ContaFormulario, data: { cadastro: true }, title: 'Cadastro | Receitopédia' },
+  { path: 'configuracoes-conta', component: ConfiguracoesConta, canActivate: [exigeSessao], title: 'Configurações da conta | Receitopédia' },
   { path: 'pessoas', component: PessoasPagina, canActivate: [exigeSessao], title: 'Pessoas | Receitopédia' },
   { path: 'perfis/:id', component: PerfilPagina, title: 'Perfil | Receitopédia' },
   { path: 'mensagens', component: ChatPagina, canActivate: [exigeSessao], title: 'Mensagens | Receitopédia' },

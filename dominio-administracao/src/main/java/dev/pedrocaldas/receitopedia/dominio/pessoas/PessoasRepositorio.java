@@ -5,6 +5,8 @@ import java.util.UUID;
 public interface PessoasRepositorio {
     EstadoSeguimento estado(UUID seguidor, UUID seguido);
 
+    void editarPerfil(UUID dono, DadosPerfil dados);
+
     void alterarPrivacidade(UUID dono, boolean privado);
 
     void responderSolicitacao(UUID dono, UUID solicitante, boolean aceitar);

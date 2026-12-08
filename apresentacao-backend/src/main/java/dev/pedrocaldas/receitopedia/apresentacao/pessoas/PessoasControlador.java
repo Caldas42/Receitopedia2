@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasRepositorioAplicacao;
 import dev.pedrocaldas.receitopedia.aplicacao.pessoas.PessoasServicoAplicacao;
 import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasRepositorio;
+import dev.pedrocaldas.receitopedia.dominio.pessoas.DadosPerfil;
 import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasServico;
 import dev.pedrocaldas.receitopedia.apresentacao.usuarios.UsuarioPrincipal;
 import dev.pedrocaldas.receitopedia.dominio.comunicacao.ConversaIndisponivel;
@@ -68,6 +69,12 @@ class PessoasControlador {
     @GetMapping("/perfis/{dono}")
     PessoasRepositorioAplicacao.Perfil perfil(@AuthenticationPrincipal UsuarioPrincipal visitante, @PathVariable UUID dono) {
         return consultas.perfil(visitante == null ? null : visitante.id(), dono);
+    }
+
+    @PutMapping("/meu-perfil")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void editarPerfil(@AuthenticationPrincipal UsuarioPrincipal dono, @RequestBody DadosPerfil dados) {
+        servico.editarPerfil(dono.id(), dados);
     }
 
     @PutMapping("/privacidade")

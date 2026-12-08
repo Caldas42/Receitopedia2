@@ -20,5 +20,6 @@ public interface PessoasRepositorioAplicacao {
 
     record IdentidadePerfil(UUID id, String nomeUsuario, boolean perfilPrivado) {}
 
-    record Perfil(UUID id, String nomeUsuario, boolean perfilPrivado, boolean visivel, EstadoSeguimento seguimento) {}
+    record Perfil(UUID id, String nomeUsuario, boolean perfilPrivado, boolean visivel, EstadoSeguimento seguimento,
+            String nomeExibicao, String biografia, String fotoPerfil) {}
 }

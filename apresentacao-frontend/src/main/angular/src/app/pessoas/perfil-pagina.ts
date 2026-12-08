@@ -1,5 +1,6 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, combineLatest, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { SessaoApi } from '../contas/sessao-api';
@@ -9,7 +10,7 @@ import { Perfil, PessoasApi } from './pessoas-api';
 
 @Component({
   selector: 'app-perfil',
-  imports: [RouterLink, ReceitaCartoes],
+  imports: [RouterLink, ReceitaCartoes, FormsModule],
   templateUrl: './perfil-pagina.html',
 })
 export class PerfilPagina implements OnInit {
@@ -29,6 +30,58 @@ export class PerfilPagina implements OnInit {
   protected readonly falha = signal('');
   protected readonly falhaSeguimento = signal('');
 
+  protected editando = signal(false);
+  protected salvando = signal(false);
+  protected falhaEdicao = signal('');
+  protected nomeExibicao = '';
+  protected biografia = '';
+  protected fotoPerfil = '';
+
+  protected iniciarEdicao(perfil: Perfil) {
+    this.nomeExibicao = perfil.nomeExibicao;
+    this.biografia = perfil.biografia;
+    this.fotoPerfil = perfil.fotoPerfil;
+    this.falhaEdicao.set('');
+    this.editando.set(true);
+  }
+
+  protected async escolherFoto(evento: Event) {
+    const arquivo = (evento.target as HTMLInputElement).files?.[0];
+    if (!arquivo) return;
+    if (!['image/png', 'image/jpeg'].includes(arquivo.type) || arquivo.size > 524288) {
+      this.falhaEdicao.set('Use uma imagem PNG ou JPEG de até 512 KB.');
+      return;
+    }
+    this.salvando.set(true);
+    try {
+      this.fotoPerfil = await new Promise<string>((resolve, reject) => {
+        const leitor = new FileReader();
+        leitor.onload = () => resolve(String(leitor.result));
+        leitor.onerror = reject;
+        leitor.readAsDataURL(arquivo);
+      });
+      this.falhaEdicao.set('');
+    } catch {
+      this.falhaEdicao.set('Não foi possível ler a foto.');
+    } finally {
+      this.salvando.set(false);
+    }
+  }
+
+  protected async salvarPerfil() {
+    this.salvando.set(true);
+    this.falhaEdicao.set('');
+    try {
+      await this.pessoas.editarPerfil({ nomeExibicao: this.nomeExibicao, biografia: this.biografia, fotoPerfil: this.fotoPerfil });
+      this.editando.set(false);
+      this.atualizar.next();
+    } catch {
+      this.falhaEdicao.set('Não foi possível salvar o perfil. Confira os dados.');
+    } finally {
+      this.salvando.set(false);
+    }
+  }
+
   ngOnInit() {
     combineLatest([
       this.rota.paramMap, this.rota.queryParamMap, this.sessao, this.atualizar.pipe(startWith(undefined)),
@@ -37,6 +90,7 @@ export class PerfilPagina implements OnInit {
         const id = params.get('id') ?? '';
         const pagina = Number(consulta.get('pagina') ?? '0');
         this.pagina.set(Number.isSafeInteger(pagina) && pagina >= 0 ? pagina : 0);
+        this.editando.set(false);
         this.carregando.set(true);
         this.falha.set('');
         this.falhaSeguimento.set('');
