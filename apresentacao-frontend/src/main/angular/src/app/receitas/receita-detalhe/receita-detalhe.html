@@ -38,18 +38,18 @@
         </div>
       }
     </header>
-    @if (sessao.usuario() && receitaAtual.dono?.id !== sessao.usuario()?.id) {
+    @if (!receitaAtual.somenteModeracao && sessao.usuario() && receitaAtual.dono?.id !== sessao.usuario()?.id) {
       <div class="mb-3"><app-denunciar tipo="RECEITA" [alvo]="receitaAtual.id" /></div>
     }
     @if (receitaAtual.dados.privada) {
-      <p class="text-secondary"><i class="bi bi-lock-fill" aria-hidden="true"></i> Receita privada — somente o autor pode acessá-la.</p>
+      <p class="text-secondary"><i class="bi bi-lock-fill" aria-hidden="true"></i> Receita privada — acesso restrito ao autor e a administradores.</p>
     } @else {
       <p class="text-secondary"><i class="bi bi-unlock" aria-hidden="true"></i> Receita pública — sujeita à privacidade do perfil do autor.</p>
     }
-    @if (sessao.usuario()) {
+    @if (!receitaAtual.somenteModeracao && sessao.usuario()) {
       <app-receita-preparada [receita]="receitaAtual.id" />
     }
-    @if (sessao.usuario() && !receitaAtual.dados.privada) {
+    @if (!receitaAtual.somenteModeracao && sessao.usuario() && !receitaAtual.dados.privada) {
       <div class="mb-3"><app-compartilhar-receita [receita]="receitaAtual.id" /></div>
     }
     @if (falhaCompartilhamento()) {
@@ -179,6 +179,8 @@
       </section>
     </div>
   </article>
-  <app-avaliacao-receita [receita]="receitaAtual.id" [autor]="receitaAtual.dono?.id ?? null" />
-  <app-comentarios-receita [receita]="receitaAtual.id" [autor]="receitaAtual.dono?.id ?? null" />
+  @if (!receitaAtual.somenteModeracao) {
+    <app-avaliacao-receita [receita]="receitaAtual.id" [autor]="receitaAtual.dono?.id ?? null" />
+    <app-comentarios-receita [receita]="receitaAtual.id" [autor]="receitaAtual.dono?.id ?? null" />
+  }
 }

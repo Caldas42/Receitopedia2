@@ -49,13 +49,13 @@ class PessoasJpa implements PessoasRepositorio, PessoasRepositorioAplicacao {
 
     @Override
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public Perfil perfil(UUID visitante, UUID dono) {
+    public Perfil perfil(UUID visitante, UUID dono, boolean administrador) {
         var perfil = entidades.find(UsuarioJpa.class, dono);
         if (perfil == null) {
             throw new ConversaIndisponivel();
         }
         var estado = visitante == null ? new EstadoSeguimento(false, false) : estado(visitante, dono);
-        boolean visivel = !perfil.perfilPrivado() || Objects.equals(visitante, dono) || estado.seguindo();
+        boolean visivel = administrador || !perfil.perfilPrivado() || Objects.equals(visitante, dono) || estado.seguindo();
         return new Perfil(dono, perfil.nomeUsuario(), perfil.perfilPrivado(), visivel, estado,
                 visivel ? perfil.nomeExibicao() : "", visivel ? perfil.biografia() : "", visivel ? perfil.fotoPerfil() : "");
     }

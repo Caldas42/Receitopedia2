@@ -17,16 +17,16 @@ public class ReceitaServicoAplicacao {
         this.armazenamento = armazenamento;
     }
 
-    public PaginaReceitas listar(UUID visitante, BuscaReceitas busca) {
-        return repositorio.buscar(null, visitante, false, busca);
+    public PaginaReceitas listar(UUID visitante, boolean administrador, BuscaReceitas busca) {
+        return repositorio.buscar(null, visitante, administrador, busca);
     }
 
     public PaginaReceitas listarDoDono(UUID donoId, BuscaReceitas busca) {
         return repositorio.buscar(Objects.requireNonNull(donoId), donoId, true, busca);
     }
 
-    public PaginaReceitas listarPerfil(UUID donoId, UUID visitante, BuscaReceitas busca) {
-        return repositorio.buscar(Objects.requireNonNull(donoId), visitante, false, busca);
+    public PaginaReceitas listarPerfil(UUID donoId, UUID visitante, boolean administrador, BuscaReceitas busca) {
+        return repositorio.buscar(Objects.requireNonNull(donoId), visitante, administrador, busca);
     }
 
     public FotoDisponivel visualizarFoto(UUID receitaId, UUID fotoId) {

@@ -49,6 +49,7 @@ import dev.pedrocaldas.receitopedia.dominio.receitas.SelecaoFotos;
 @RestController
 @RequestMapping("/backend/receitas")
 public class ReceitaControlador {
+    private static final String ACESSO_MODERACAO = "X-Acesso-Moderacao";
     private final ReceitaServico receitas;
     private final ReceitaServicoAplicacao servico;
 
@@ -83,7 +84,8 @@ public class ReceitaControlador {
     public ResponseEntity<List<ReceitaResumo>> listar(@AuthenticationPrincipal UsuarioPrincipal visitante,
             @RequestParam(defaultValue = "") String busca,
             @RequestParam(defaultValue = "0") int pagina) {
-        return respostaPaginada(servico.listar(visitante == null ? null : visitante.id(), new BuscaReceitas(busca, pagina)));
+        return respostaPaginada(servico.listar(visitante == null ? null : visitante.id(),
+                visitante != null && visitante.administrador(), new BuscaReceitas(busca, pagina)));
     }
 
     @GetMapping("/minhas")
@@ -95,7 +97,8 @@ public class ReceitaControlador {
     @GetMapping("/perfil/{dono}")
     public ResponseEntity<List<ReceitaResumo>> listarPerfil(@PathVariable UUID dono,
             @AuthenticationPrincipal UsuarioPrincipal visitante, @RequestParam(defaultValue = "0") int pagina) {
-        return respostaPaginada(servico.listarPerfil(dono, visitante == null ? null : visitante.id(), new BuscaReceitas("", pagina)));
+        return respostaPaginada(servico.listarPerfil(dono, visitante == null ? null : visitante.id(),
+                visitante != null && visitante.administrador(), new BuscaReceitas("", pagina)));
     }
 
     private ResponseEntity<List<ReceitaResumo>> respostaPaginada(PaginaReceitas pagina) {
@@ -105,18 +108,31 @@ public class ReceitaControlador {
 
     @GetMapping("/{id}")
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public Receita visualizar(@PathVariable UUID id, @AuthenticationPrincipal UsuarioPrincipal usuario) {
-        acesso.exigir(id, usuario == null ? null : usuario.id(), false);
-        return receitas.visualizar(id);
+    public ResponseEntity<Receita> visualizar(@PathVariable UUID id, @AuthenticationPrincipal UsuarioPrincipal usuario) {
+        boolean somenteModeracao = verificarVisibilidade(id, usuario);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .header(ACESSO_MODERACAO, Boolean.toString(somenteModeracao)).body(receitas.visualizar(id));
     }
 
     @GetMapping("/{id}/fotos/{fotoId}")
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public ResponseEntity<byte[]> visualizarFoto(@PathVariable UUID id, @PathVariable UUID fotoId,
             @AuthenticationPrincipal UsuarioPrincipal usuario) {
-        acesso.exigir(id, usuario == null ? null : usuario.id(), false);
+        verificarVisibilidade(id, usuario);
         var foto = servico.visualizarFoto(id, fotoId);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.parseMediaType(foto.tipo())).body(foto.bytes());
+    }
+
+    private boolean verificarVisibilidade(UUID id, UsuarioPrincipal usuario) {
+        try {
+            acesso.exigir(id, usuario == null ? null : usuario.id(), false);
+            return false;
+        } catch (ReceitaNaoEncontrada erro) {
+            if (usuario != null && usuario.administrador()) {
+                return true;
+            }
+            throw erro;
+        }
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)

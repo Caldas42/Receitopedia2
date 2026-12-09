@@ -35,6 +35,7 @@ export interface ReceitaResumo {
 }
 
 export interface Receita {
+  somenteModeracao?: boolean;
   id: string;
   versao: number;
   dados: Omit<DadosReceita, 'horas' | 'minutos' | 'categorias'> & { tempoPreparo: { minutosTotais: number } | null };
@@ -77,7 +78,12 @@ export class ReceitaApi {
   }
 
   visualizar(id: string) {
-    return this.http.get<Receita>(this.url + '/' + encodeURIComponent(id));
+    return this.http.get<Receita>(this.url + '/' + encodeURIComponent(id), { observe: 'response' }).pipe(
+      map(resposta => ({
+        ...resposta.body!,
+        somenteModeracao: resposta.headers.get('X-Acesso-Moderacao') === 'true',
+      })),
+    );
   }
 
   adicionar(dados: DadosReceita, fotos: FotosParaSalvar) {

@@ -14,7 +14,11 @@ public class PessoasServicoAplicacao {
     }
 
     public PessoasRepositorioAplicacao.Perfil perfil(UUID visitante, UUID dono) {
-        return repositorio.perfil(visitante, dono);
+        return perfil(visitante, dono, false);
+    }
+
+    public PessoasRepositorioAplicacao.Perfil perfil(UUID visitante, UUID dono, boolean administrador) {
+        return repositorio.perfil(visitante, dono, administrador);
     }
 
     public List<PessoasRepositorioAplicacao.IdentidadePerfil> buscarPerfis(String busca) {

@@ -28,6 +28,10 @@ public class UsuarioPrincipal extends User {
         return id;
     }
 
+    public boolean administrador() {
+        return papel == Papel.ADMIN;
+    }
+
     public Papel papel() {
         return papel;
     }

@@ -44,6 +44,8 @@ Para acessar o sistema, visite o endereço http://localhost:8080
 
 3. Se já estiver conectado, saia da conta. Entre com o e-mail promovido e confira se a opção **Categorias** aparece no menu.
 
+Administradores podem visualizar todos os perfis e receitas, públicos ou privados, inclusive as fotos das receitas privadas. Para testar as restrições de privacidade, use uma conta comum ou navegue como visitante. A edição de receitas e perfis continua reservada aos seus titulares.
+
 ## Requisitos e Validação de Software
 
 A Receitopédia é um sistema web com backend em **Java 17** e **Spring Boot**, interface em **Angular** e persistência no banco de dados relacional **PostgreSQL**. O backend usa **JPA**, com Hibernate, para mapear objetos Java para tabelas do banco.

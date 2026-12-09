@@ -6,7 +6,7 @@ import java.util.UUID;
 import dev.pedrocaldas.receitopedia.dominio.pessoas.PessoasRepositorio.EstadoSeguimento;
 
 public interface PessoasRepositorioAplicacao {
-    Perfil perfil(UUID visitante, UUID dono);
+    Perfil perfil(UUID visitante, UUID dono, boolean administrador);
 
     List<IdentidadePerfil> buscarPerfis(String nomeExato, String trecho, int limite);
 

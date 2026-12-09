@@ -68,7 +68,8 @@ class PessoasControlador {
 
     @GetMapping("/perfis/{dono}")
     PessoasRepositorioAplicacao.Perfil perfil(@AuthenticationPrincipal UsuarioPrincipal visitante, @PathVariable UUID dono) {
-        return consultas.perfil(visitante == null ? null : visitante.id(), dono);
+        return consultas.perfil(visitante == null ? null : visitante.id(), dono,
+                visitante != null && visitante.administrador());
     }
 
     @PutMapping("/meu-perfil")
