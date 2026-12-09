@@ -108,8 +108,6 @@ O módulo `apresentacao-backend` expõe a API HTTP com controladores Spring MVC.
 
 O relatório de uso de IA reúne prompts representativos, sugestões aceitas e rejeitadas e a forma de verificar os resultados. [Relatório de uso de IA](docs/relatorio-de-uso-de-ia.pdf)
 
-Os protótipos de alta fidelidade e o registro das funcionalidades e complexidades por integrante são artefatos pendentes de publicação no repositório.
-
 ## Fundamentos de Computação Concorrente, Paralela e Distribuída
 
 ### 1. Arquitetura distribuída
