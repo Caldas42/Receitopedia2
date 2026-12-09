@@ -48,17 +48,41 @@ Administradores podem visualizar todos os perfis e receitas, públicos ou privad
 
 ## Requisitos e Validação de Software
 
-A Receitopédia é um sistema web com backend em **Java 17** e **Spring Boot**, interface em **Angular** e persistência no banco de dados relacional **PostgreSQL**. O backend usa **JPA**, com Hibernate, para mapear objetos Java para tabelas do banco.
+A Receitopédia é um sistema web com backend em **Java 17** e **Spring Boot**, interface em **Angular** e banco de dados relacional **PostgreSQL**. A persistência usa **JPA** com Hibernate. O código, os testes e os artefatos de documentação estão no repositório público do projeto. [Repositório no GitHub](https://github.com/Caldas42/Receitopedia2)
 
-### Modelo de domínio e arquitetura limpa
+### Domínio e histórias do usuário
 
-Os modelos dos subdomínios estão no arquivo `receitopedia.cml`, escrito em Context Mapper. Ele reúne o mapa de dependências entre Contas, Receitas, Pessoas e Comunicação, além dos agregados e dos eventos de domínio. [Modelo CML](receitopedia.cml)
+Uma **receita** é uma publicação com autor, título, ingredientes e etapas de preparo. Pode ter fotos, tempo de preparo e categorias. O autor pode publicar, consultar, alterar, excluir e controlar a visibilidade das suas receitas. Administradores mantêm o catálogo de categorias, que são usadas para classificar e encontrar receitas. Pessoas com conta podem comentar, avaliar com estrelas e registrar o que já prepararam.
 
-O projeto segue os princípios de **arquitetura limpa**. O domínio reúne entidades, serviços de negócio e contratos de repositório. Por exemplo, `ReceitaServico` cadastra a receita por meio do contrato `ReceitaRepositorio`. A aplicação prepara consultas paginadas para as telas por meio de `ReceitaRepositorioAplicacao`. A apresentação recebe as requisições HTTP e configura os serviços. A infraestrutura implementa os contratos com JPA. [Serviço de receitas](dominio-receitas/src/main/java/dev/pedrocaldas/receitopedia/dominio/receitas/ReceitaServico.java) · [Contrato do domínio](dominio-receitas/src/main/java/dev/pedrocaldas/receitopedia/dominio/receitas/ReceitaRepositorio.java) · [Consulta da aplicação](aplicacao/src/main/java/dev/pedrocaldas/receitopedia/aplicacao/receitas/ReceitaRepositorioAplicacao.java)
+Um **seguimento** é direcional. Se o perfil for privado, a pessoa precisa aceitar a **solicitação de seguimento**. Duas pessoas são **amigas** quando se seguem mutuamente. A amizade abre uma **conversa direta**, que também permite o compartilhamento de receitas. Os **grupos** reúnem vários participantes e têm administradores próprios. Uma **denúncia** de receita ou perfil aguarda análise de um administrador da plataforma. Se a denúncia de uma receita for procedente, o sistema exclui a receita e mantém a decisão registrada.
+
+O mapa organiza as jornadas e os passos da esquerda para a direita, com histórias em três recortes de entrega ordenados por prioridade. Os recortes representam resultados para quem usa a versão atual. [Mapa da história do usuário em tamanho integral](docs/mapa-historia-usuario.png) · [Guia de User Story Mapping da Avion](https://www.avion.io/what-is-user-story-mapping/)
+
+### DDD e arquitetura limpa
+
+| Nível de DDD | Onde aparece no projeto |
+| --- | --- |
+| Preliminar | A descrição acima usa a linguagem do domínio. O mapa parte dos objetivos de visitantes, pessoas com conta e administradores. |
+| Estratégico | O mapa do Context Mapper descreve seis subdomínios, identifica o gerenciamento de receitas como domínio principal e organiza as relações entre os contextos Contas, Receitas, Pessoas, Comunicação e Moderação. |
+| Tático | O CML e o código representam agregados, entidades e objetos de valor. Por exemplo, `Receita` concentra o estado da publicação e usa `DadosReceita` e `TempoPreparo` para representar seus dados. |
+| Operacional | Serviços e contratos de repositório conectam as regras aos fluxos executáveis. `ReceitaServico` realiza operações sobre uma receita pelo contrato `ReceitaRepositorio`. Cenários Cucumber verificam as regras e a API. |
+
+[Modelo dos subdomínios em Context Mapper](receitopedia.cml) · [Agregado Receita](dominio-receitas/src/main/java/dev/pedrocaldas/receitopedia/dominio/receitas/Receita.java) · [Serviço de receitas](dominio-receitas/src/main/java/dev/pedrocaldas/receitopedia/dominio/receitas/ReceitaServico.java) · [Contrato do domínio](dominio-receitas/src/main/java/dev/pedrocaldas/receitopedia/dominio/receitas/ReceitaRepositorio.java)
+
+Os módulos `dominio-administracao`, `dominio-comunicacao` e `dominio-receitas` contêm modelos, regras, serviços de negócio e contratos escritos em Java. O módulo `aplicacao` orquestra casos de uso que cruzam contextos e prepara consultas para as telas. Por exemplo, `ReceitaRepositorioAplicacao` define o contrato de busca paginada da interface. A infraestrutura implementa os contratos. A apresentação traduz as entradas HTTP e configura os componentes. [Consulta da aplicação](aplicacao/src/main/java/dev/pedrocaldas/receitopedia/aplicacao/receitas/ReceitaRepositorioAplicacao.java) · [Implementação do repositório](infraestrutura/src/main/java/dev/pedrocaldas/receitopedia/infraestrutura/persistencia/jpa/receitas/ReceitaRepositorioJpa.java)
 
 ### Cenários BDD automatizados
 
-Os testes de comportamento são escritos em **Gherkin**, com palavras-chave como **Given**, **When** e **Then** e descrições em português, e automatizados com **Cucumber**. Os cenários cobrem, por exemplo, criação e edição de receitas, a aprovação de seguimento em perfil privado e a edição de comentários com respostas. A suíte `RunCucumberTest` é executada pelo Maven em `mvn test`. [Cenários BDD](apresentacao-backend/src/test/resources/dev/pedrocaldas/receitopedia/apresentacao/receitas) · [Suíte Cucumber](apresentacao-backend/src/test/java/dev/pedrocaldas/receitopedia/apresentacao/receitas/RunCucumberTest.java)
+Os cenários são escritos em arquivos `.feature` com palavras-chave em inglês (`Feature`, `Scenario`, `Given`, `When`, `Then` e `And`) e descrições em português. O Cucumber executa quatro suítes com o JUnit Platform. As três suítes de domínio exercitam regras sem subir o servidor. A suíte do backend exercita os fluxos pela API HTTP.
+
+| Suíte | Exemplos de comportamento |
+| --- | --- |
+| [Domínio de administração](dominio-administracao/src/test/resources/dev/pedrocaldas/receitopedia/dominio) | Cadastro de conta, validação de foto de perfil e decisão de denúncias. |
+| [Domínio de comunicação](dominio-comunicacao/src/test/resources/dev/pedrocaldas/receitopedia/dominio/comunicacao) | Conteúdo das mensagens, permissões, gestão de grupos e estado de leitura. |
+| [Domínio de receitas](dominio-receitas/src/test/resources/dev/pedrocaldas/receitopedia/dominio/receitas) | Obrigatoriedade do título e validação do tempo de preparo. |
+| [Apresentação backend](apresentacao-backend/src/test/resources/dev/pedrocaldas/receitopedia/apresentacao/receitas) | CRUD de receitas, perfis e contas, privacidade, comentários, receitas preparadas e denúncias. |
+
+Na raiz, use `mvn -pl apresentacao-backend -am test` para executar as quatro suítes e os testes adicionais do backend. Categorias, busca, fotos, avaliações e fluxos HTTP do chat também têm cobertura em testes JUnit. [Testes HTTP do backend](apresentacao-backend/src/test/java/dev/pedrocaldas/receitopedia/apresentacao)
 
 ### Padrões de projeto
 
@@ -72,13 +96,19 @@ Os testes de comportamento são escritos em **Gherkin**, com palavras-chave como
 
 O mapeamento objeto-relacional fica no módulo `infraestrutura`. A classe `ReceitaJpa` usa `@Entity` e `@Table` para representar a tabela `receita`, `@ManyToOne` para associar a receita ao seu autor e `@ManyToMany` para ligar receitas e categorias pela tabela `receita_categoria`. Ingredientes, etapas e metadados de fotos são mapeados como coleções em tabelas próprias. [Mapeamento de ReceitaJpa](infraestrutura/src/main/java/dev/pedrocaldas/receitopedia/infraestrutura/persistencia/jpa/receitas/ReceitaJpa.java)
 
-O `ReceitaRepositorioJpa` usa o `EntityManager` para gravar e consultar dados e faz a conversão entre a entidade JPA e o objeto de domínio `Receita`. Comentários, avaliações, perfis, mensagens e o outbox também usam entidades mapeadas e o `EntityManager`. Operações específicas do banco, como reservar eventos com `FOR UPDATE SKIP LOCKED`, usam consultas SQL nativas executadas pelo JPA. O Spring Session usa sua própria integração JDBC para compartilhar sessões entre réplicas. O Flyway aplica as migrações que versionam o esquema do PostgreSQL. [Repositório](infraestrutura/src/main/java/dev/pedrocaldas/receitopedia/infraestrutura/persistencia/jpa/receitas/ReceitaRepositorioJpa.java) · [Consultas dos comentários](infraestrutura/src/main/java/dev/pedrocaldas/receitopedia/infraestrutura/receitas/ComentariosJpa.java) · [Migrações](infraestrutura/src/main/resources/db/migration)
+O `ReceitaRepositorioJpa` usa o `EntityManager` para gravar e consultar dados e faz a conversão entre a entidade JPA e o objeto de domínio `Receita`. Comentários, avaliações, perfis, mensagens e o outbox também usam entidades mapeadas e o `EntityManager`. Operações específicas do banco, como reservar eventos com `FOR UPDATE SKIP LOCKED`, usam consultas SQL nativas executadas pelo JPA. O Spring Session JDBC compartilha as sessões entre réplicas. O Flyway versiona o esquema do PostgreSQL, com algumas migrações legadas que usam a conexão JDBC fornecida pela ferramenta. [Repositório](infraestrutura/src/main/java/dev/pedrocaldas/receitopedia/infraestrutura/persistencia/jpa/receitas/ReceitaRepositorioJpa.java) · [Consultas dos comentários](infraestrutura/src/main/java/dev/pedrocaldas/receitopedia/infraestrutura/receitas/ComentariosJpa.java) · [Migrações](infraestrutura/src/main/resources/db/migration)
 
 ### Camada de apresentação web
 
 O módulo `apresentacao-frontend` reúne as páginas, os componentes e as rotas Angular. Ele renderiza as telas de receitas, pessoas, mensagens e ranking, e envia as ações do usuário à API com `HttpClient`. [Rotas do Angular](apresentacao-frontend/src/main/angular/src/app/app.routes.ts) · [Cliente da API de receitas](apresentacao-frontend/src/main/angular/src/app/receitas/receita-api.ts)
 
 O módulo `apresentacao-backend` expõe a API HTTP com controladores Spring MVC. O `ReceitaControlador` recebe as requisições em `/backend/receitas`, chama os casos de uso e devolve os dados e o status HTTP para a interface. As atualizações do chat chegam ao navegador por Server-Sent Events (SSE). [Controlador de receitas](apresentacao-backend/src/main/java/dev/pedrocaldas/receitopedia/apresentacao/receitas/ReceitaControlador.java) · [Eventos do chat](apresentacao-backend/src/main/java/dev/pedrocaldas/receitopedia/apresentacao/comunicacao/EventosSse.java)
+
+### Artefatos de entrega
+
+O relatório de uso de IA reúne prompts representativos, sugestões aceitas e rejeitadas e a forma de verificar os resultados. [Relatório de uso de IA](docs/relatorio-de-uso-de-ia.pdf)
+
+Os protótipos de alta fidelidade e o registro das funcionalidades e complexidades por integrante são artefatos pendentes de publicação no repositório.
 
 ## Fundamentos de Computação Concorrente, Paralela e Distribuída
 
