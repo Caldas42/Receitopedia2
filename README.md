@@ -44,7 +44,7 @@ Para acessar o sistema, visite o endereço http://localhost:8080
 
 3. Se já estiver conectado, saia da conta. Entre com o e-mail promovido e confira se a opção **Categorias** aparece no menu.
 
-Administradores podem visualizar todos os perfis e receitas, públicos ou privados, inclusive as fotos das receitas privadas. Para testar as restrições de privacidade, use uma conta comum ou navegue como visitante. A edição de receitas e perfis continua reservada aos seus titulares.
+Administradores podem visualizar todos os perfis e receitas, públicos ou privados, inclusive as fotos das receitas privadas. Para testar as restrições de privacidade, use uma conta comum ou navegue como visitante. A edição de receitas e perfis continua reservada aos seus titulares. No painel **Denúncias**, uma decisão procedente sobre uma receita exclui a publicação da plataforma e mantém o registro da decisão.
 
 ## Requisitos e Validação de Software
 

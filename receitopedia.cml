@@ -406,7 +406,7 @@ BoundedContext Moderacao implements ModeracaoDeConteudo {
     Aggregate Denuncias {
         responsibilities = "Registrar denúncias de receitas acessíveis e perfis de terceiros, sem duplicidade por denunciante e alvo.",
             "Exigir motivo e limitar a descrição a 500 caracteres. Outros motivos exigem descrição.",
-            "Permitir apenas administradores decidirem denúncias pendentes, sem remover conteúdo automaticamente."
+            "Permitir apenas administradores decidirem denúncias pendentes. Uma denúncia procedente de receita exclui a receita e preserva o registro da denúncia."
 
         Entity Denuncia {
             aggregateRoot

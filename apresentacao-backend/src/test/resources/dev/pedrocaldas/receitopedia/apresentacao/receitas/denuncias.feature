@@ -17,3 +17,12 @@ Feature: Denúncias de receitas e perfis
   Scenario: Moderar denúncias com autorização
     When a visitante denuncia a receita e o perfil do autor
     Then somente um administrador pode consultar e decidir as denúncias
+
+  Scenario: Preservar a receita com denúncia improcedente
+    When a visitante denuncia a receita e o perfil do autor
+    Then uma denúncia improcedente preserva a receita
+
+  Scenario: Consultar conteúdo privado como administrador
+    When o autor restringe a visibilidade de sua receita denunciável
+    And o autor torna seu perfil privado e salva uma biografia
+    Then o administrador pode consultar o perfil e a receita privada sem poder editá-los

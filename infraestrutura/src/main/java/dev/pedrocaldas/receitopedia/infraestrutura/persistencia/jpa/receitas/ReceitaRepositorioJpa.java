@@ -172,7 +172,19 @@ public class ReceitaRepositorioJpa implements ReceitaRepositorio, ReceitaReposit
     @Override
     @Transactional
     public void remover(UUID id, long versao, UUID usuarioId) {
-        var registro = carregarNaVersao(id, versao, usuarioId, LockModeType.PESSIMISTIC_WRITE);
+        excluir(carregarNaVersao(id, versao, usuarioId, LockModeType.PESSIMISTIC_WRITE));
+    }
+
+    @Override
+    @Transactional
+    public void removerPorModeracao(UUID id) {
+        var registro = entidades.find(ReceitaJpa.class, id, LockModeType.PESSIMISTIC_WRITE);
+        if (registro != null) {
+            excluir(registro);
+        }
+    }
+
+    private void excluir(ReceitaJpa registro) {
         var fotos = registro.fotos();
         entidades.remove(registro);
         confirmarAlteracao();

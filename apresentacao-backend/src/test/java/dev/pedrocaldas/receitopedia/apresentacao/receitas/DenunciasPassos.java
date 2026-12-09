@@ -1,6 +1,7 @@
 package dev.pedrocaldas.receitopedia.apresentacao.receitas;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.http.HttpMethod.PUT;
 import static org.springframework.http.HttpStatus.*;
@@ -8,6 +9,7 @@ import static org.springframework.http.HttpStatus.*;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -80,12 +82,7 @@ public class DenunciasPassos {
         assertThat(visitante.ler(URL).getStatusCode()).isEqualTo(FORBIDDEN);
         assertThat(visitante.escrever(URL + "/" + id, PUT, Map.of("estado", "PROCEDENTE")).getStatusCode()).isEqualTo(FORBIDDEN);
         assertThat(new ClienteReceitopedia(porta).ler(URL).getStatusCode()).isEqualTo(UNAUTHORIZED);
-        admin = new ClienteReceitopedia(porta);
-        String nome = admin.criarContaESessao();
-        String email = (nome + "@example.com").toLowerCase(Locale.ROOT);
-        jdbc.update("update usuario set papel = 'ADMIN' where email = ?", email);
-        assertThat(admin.escrever("/backend/logout", POST, null).getStatusCode()).isEqualTo(NO_CONTENT);
-        assertThat(admin.entrar(email, ClienteReceitopedia.SENHA_TESTE).getStatusCode()).isEqualTo(NO_CONTENT);
+        criarAdministrador();
         assertThat(admin.ler(URL).getStatusCode()).isEqualTo(OK);
         var decidida = admin.escrever(URL + "/" + id, PUT, Map.of("estado", "PROCEDENTE"));
         assertThat(decidida.getStatusCode()).isEqualTo(OK);
@@ -95,6 +92,57 @@ public class DenunciasPassos {
         assertThat(admin.escrever(URL + "/" + id, PUT, Map.of("estado", "IMPROCEDENTE")).getStatusCode()).isEqualTo(CONFLICT);
         assertThat(admin.ler(URL + "?estado=PROCEDENTE").getBody()).anyMatch(d -> d.path("id").asText().equals(id));
         assertThat(admin.ler(URL + "?estado=IMPROCEDENTE").getBody()).anyMatch(d -> d.path("id").asText().equals(idPerfil));
+        assertThat(autor.ler("/backend/receitas/" + receita).getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(admin.ler("/backend/receitas/" + receita).getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(autor.ler("/backend/receitas/minhas").getBody())
+                .noneMatch(item -> item.path("id").asText().equals(receita));
+        assertThat(autor.ler("/backend/pessoas/perfis/" + perfil).getStatusCode()).isEqualTo(OK);
+    }
+
+    @Then("uma denúncia improcedente preserva a receita")
+    public void preservarReceita() {
+        criarAdministrador();
+        UUID id = jdbc.queryForObject("select id from denuncia where denunciante = cast(? as uuid) and tipo = 'RECEITA'",
+                UUID.class, denunciante);
+        assertThat(admin.escrever(URL + "/" + id, PUT, Map.of("estado", "IMPROCEDENTE")).getStatusCode()).isEqualTo(OK);
         assertThat(autor.ler("/backend/receitas/" + receita).getStatusCode()).isEqualTo(OK);
+    }
+
+    @When("o autor torna seu perfil privado e salva uma biografia")
+    public void privatizarPerfil() {
+        assertThat(autor.escrever("/backend/pessoas/meu-perfil", PUT, Map.of("biografia", "Perfil de teste")).getStatusCode())
+                .isEqualTo(NO_CONTENT);
+        assertThat(autor.escrever("/backend/pessoas/privacidade", PUT, Map.of("privado", true)).getStatusCode())
+                .isEqualTo(NO_CONTENT);
+    }
+
+    @Then("o administrador pode consultar o perfil e a receita privada sem poder editá-los")
+    public void consultarComoAdmin() {
+        criarAdministrador();
+        String detalhe = "/backend/receitas/" + receita;
+        String urlPerfil = "/backend/pessoas/perfis/" + perfil;
+        assertThat(visitante.ler(detalhe).getStatusCode()).isEqualTo(NOT_FOUND);
+        assertThat(visitante.ler(urlPerfil).getBody().path("biografia").asText()).isEmpty();
+        assertThat(admin.ler(urlPerfil).getBody().path("biografia").asText()).isEqualTo("Perfil de teste");
+        var visivel = admin.ler(detalhe);
+        assertThat(visivel.getStatusCode()).isEqualTo(OK);
+        assertThat(visivel.getHeaders().getFirst("X-Acesso-Moderacao")).isEqualTo("true");
+        assertThat(admin.ler("/backend/receitas/perfil/" + perfil).getBody())
+                .anyMatch(item -> item.path("id").asText().equals(receita));
+        assertThat(admin.ler("/backend/receitas?busca={termo}", "Receita para denúncia").getBody())
+                .anyMatch(item -> item.path("id").asText().equals(receita));
+        long versao = visivel.getBody().path("versao").asLong();
+        assertThat(admin.escrever(detalhe + "/privacidade", PUT, Map.of("versao", versao, "privada", false)).getStatusCode())
+                .isEqualTo(FORBIDDEN);
+        assertThat(admin.escrever(detalhe + "?versao=" + versao, DELETE, null).getStatusCode()).isEqualTo(FORBIDDEN);
+    }
+
+    private void criarAdministrador() {
+        admin = new ClienteReceitopedia(porta);
+        String nome = admin.criarContaESessao();
+        String email = (nome + "@example.com").toLowerCase(Locale.ROOT);
+        jdbc.update("update usuario set papel = 'ADMIN' where email = ?", email);
+        assertThat(admin.escrever("/backend/logout", POST, null).getStatusCode()).isEqualTo(NO_CONTENT);
+        assertThat(admin.entrar(email, ClienteReceitopedia.SENHA_TESTE).getStatusCode()).isEqualTo(NO_CONTENT);
     }
 }

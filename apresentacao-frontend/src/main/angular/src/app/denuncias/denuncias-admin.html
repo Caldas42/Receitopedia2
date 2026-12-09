@@ -1,5 +1,5 @@
 <h1>Denúncias</h1>
-<p class="text-secondary">Analise os relatos enviados pela comunidade. A decisão não remove conteúdo automaticamente.</p>
+<p class="text-secondary">Ao julgar procedente uma denúncia de receita, a receita é excluída da plataforma.</p>
 <div class="d-flex gap-2 flex-wrap mb-3">
   @for (item of estados; track item.valor) {
     <button type="button" class="btn" [class.btn-primary]="estado() === item.valor" [class.btn-outline-secondary]="estado() !== item.valor"
@@ -17,11 +17,15 @@
       <p class="text-secondary">Recebida em {{ denuncia.criadaEm | date:'dd/MM/yyyy HH:mm' }}</p>
       <p><strong>Motivo:</strong> {{ motivo(denuncia) }}</p>
       @if (denuncia.descricao) { <p class="text-break">{{ denuncia.descricao }}</p> }
-      <p><a [routerLink]="[denuncia.tipo === 'RECEITA' ? '/receitas' : '/perfis', denuncia.alvo]">Abrir conteúdo denunciado</a></p>
+      @if (denuncia.tipo !== 'RECEITA' || denuncia.estado !== 'PROCEDENTE') {
+        <p><a [routerLink]="[denuncia.tipo === 'RECEITA' ? '/receitas' : '/perfis', denuncia.alvo]">Abrir conteúdo denunciado</a></p>
+      }
       <p><a [routerLink]="['/perfis', denuncia.denunciante]">Ver perfil do denunciante</a></p>
       @if (denuncia.estado === 'PENDENTE') {
         <div class="d-flex gap-2 flex-wrap">
-          <button class="btn btn-outline-success" type="button" [disabled]="analisando()" (click)="analisar(denuncia, 'PROCEDENTE')">Procedente</button>
+          <button class="btn btn-outline-success" type="button" [disabled]="analisando()" (click)="analisar(denuncia, 'PROCEDENTE')">
+            {{ denuncia.tipo === 'RECEITA' ? 'Procedente e excluir receita' : 'Procedente' }}
+          </button>
           <button class="btn btn-outline-secondary" type="button" [disabled]="analisando()" (click)="analisar(denuncia, 'IMPROCEDENTE')">Improcedente</button>
         </div>
       } @else {

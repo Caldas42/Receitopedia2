@@ -11,4 +11,6 @@ public interface ReceitaRepositorio {
     Receita editar(UUID id, long versao, UUID usuarioId, DadosReceita dados, AlteracaoFotos fotos, SelecaoCategorias categorias);
 
     void remover(UUID id, long versao, UUID usuarioId);
+
+    void removerPorModeracao(UUID id);
 }

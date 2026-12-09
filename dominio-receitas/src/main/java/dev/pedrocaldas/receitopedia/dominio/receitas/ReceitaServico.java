@@ -39,6 +39,10 @@ public class ReceitaServico {
                 null, null);
     }
 
+    public void removerPorModeracao(UUID id) {
+        repositorio.removerPorModeracao(id);
+    }
+
     public void remover(UUID id, Long versao, UUID usuarioId) {
         repositorio.remover(id, validarVersao(versao), usuarioId);
     }

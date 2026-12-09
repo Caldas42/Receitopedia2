@@ -50,6 +50,9 @@ public class DenunciasServico {
         exigirAdmin(papel);
         var denuncia = repositorio.buscarParaAnalise(id).orElseThrow(() -> new NoSuchElementException("Denúncia não encontrada."));
         var resultado = denuncia.analisar(ator, estado);
+        if (resultado.exigeRemocaoReceita()) {
+            receitas.removerPorModeracao(resultado.alvo());
+        }
         repositorio.atualizar(resultado);
         return resultado;
     }

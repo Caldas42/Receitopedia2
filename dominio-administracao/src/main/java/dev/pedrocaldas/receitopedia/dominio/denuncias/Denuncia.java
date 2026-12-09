@@ -21,6 +21,10 @@ public record Denuncia(UUID id, UUID denunciante, Tipo tipo, UUID alvo, String n
                 Estado.PENDENTE, Instant.now(), null, null);
     }
 
+    public boolean exigeRemocaoReceita() {
+        return tipo == Tipo.RECEITA && estado == Estado.PROCEDENTE;
+    }
+
     public Denuncia analisar(UUID administrador, Estado decisao) {
         if (decisao == null || decisao == Estado.PENDENTE) {
             throw new IllegalArgumentException("Informe uma decisão válida.");
