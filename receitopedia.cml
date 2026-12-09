@@ -38,7 +38,8 @@ ContextMap ReceitopediaAtual {
     contains Contas, Receitas, Pessoas, Comunicacao, Moderacao
 
     Contas [U] -> [D] Moderacao : IdentidadeEDireitosDeModeracao
-    Receitas [U] -> [D] Moderacao : AcessoAoConteudoDenunciado
+    // Moderação consulta receitas denunciadas e solicita a exclusão quando a denúncia é procedente.
+    Receitas [U] -> [D] Moderacao : AcessoERemocaoDaReceitaDenunciada
     Pessoas [U] -> [D] Moderacao : IdentidadeDoPerfilDenunciado
 
     Contas [U] -> [D] Receitas : IdentidadeDasInteracoesComReceitas
@@ -80,7 +81,8 @@ BoundedContext Contas implements CadastroEAutenticacao {
 
 BoundedContext Receitas implements GerenciamentoDeReceitas, InteracoesComReceitas {
     Aggregate GerenciamentoDeReceitas {
-        responsibilities = "Exigir título, ingredientes e etapas de preparo. Só o autor pode editar ou remover.",
+        responsibilities = "Exigir título, ingredientes e etapas de preparo. O autor pode editar e remover suas próprias receitas.",
+            "Remover a receita a pedido da Moderação quando uma denúncia é julgada procedente.",
             "Manter até cinco fotos em ordem, com a principal na primeira posição, e até cinco categorias sem repetição.",
             "Receitas privadas aparecem em Minhas Receitas. O autor e os administradores podem consultar o detalhe e as fotos.",
             "O autor pode alterar somente a privacidade de uma receita, preservando seus dados, fotos e categorias e respeitando a versão atual.",
@@ -221,7 +223,8 @@ BoundedContext Receitas implements GerenciamentoDeReceitas, InteracoesComReceita
 
 BoundedContext Pessoas implements RelacionamentosEntrePessoas {
     Aggregate Perfis {
-        responsibilities = "Encontrar perfis pelo nome de usuário. Só o dono pode definir o próprio perfil como público ou privado.",
+        responsibilities = "Encontrar perfis pelo nome de usuário.",
+            "Somente o titular pode editar seu nome de exibição, biografia e foto de perfil ou definir a visibilidade do perfil.",
             "O perfil privado mostra o nome e a indicação de privacidade nas buscas. O dono e quem o segue podem consultar suas receitas públicas. Administradores podem consultar todos os perfis e receitas."
 
         Entity Perfil {
@@ -230,11 +233,17 @@ BoundedContext Pessoas implements RelacionamentosEntrePessoas {
             "Usa a mesma identidade do usuário em Contas."
             UUID usuarioId key
             String nomeUsuario
-            String nomeExibicao
-            String biografia
-            String fotoPerfil
+            -DadosPerfil dados
             "Começa público."
             boolean privado
+        }
+
+        ValueObject DadosPerfil {
+            "Nome de exibição com até 80 caracteres."
+            String nomeExibicao
+            "Biografia com até 500 caracteres."
+            String biografia
+            String fotoPerfil
         }
     }
 
