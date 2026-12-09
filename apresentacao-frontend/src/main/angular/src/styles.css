@@ -179,16 +179,13 @@ h2 {
 }
 
 .navegacao {
+  position: relative;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem 1rem;
   padding-bottom: 0.25rem;
-}
-
-.menu-conta {
-  position: relative;
 }
 
 .menu-conta summary {
@@ -199,9 +196,12 @@ h2 {
 .menu-conta-opcoes {
   position: absolute;
   z-index: 2;
-  top: calc(100% + 0.5rem);
-  right: 0;
+  top: 100%;
+  right: 0.75rem;
+  display: grid;
+  gap: 0.4rem;
   width: max-content;
+  max-width: calc(100% - 1.5rem);
   padding: 0.55rem;
   border: 1px solid var(--borda);
   border-radius: 0.6rem;
