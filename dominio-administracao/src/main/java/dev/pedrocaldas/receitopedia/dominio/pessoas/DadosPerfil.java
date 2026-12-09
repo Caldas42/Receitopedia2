@@ -1,8 +1,20 @@
 package dev.pedrocaldas.receitopedia.dominio.pessoas;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.Base64;
 
+import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageInputStream;
+
 public record DadosPerfil(String nomeExibicao, String biografia, String fotoPerfil) {
+    private static final String PNG = "data:image/png;base64,";
+    private static final String JPEG = "data:image/jpeg;base64,";
+    private static final int LIMITE_BYTES = 512 * 1024;
+    private static final int LIMITE_BASE64 = ((LIMITE_BYTES + 2) / 3) * 4;
+    private static final long LIMITE_PIXELS = 16_000_000;
+    private static final String FOTO_INVALIDA = "Use uma imagem PNG ou JPEG válida de até 512 KB.";
+
     public DadosPerfil {
         nomeExibicao = nomeExibicao == null ? "" : nomeExibicao.strip();
         biografia = biografia == null ? "" : biografia.strip();
@@ -11,17 +23,55 @@ public record DadosPerfil(String nomeExibicao, String biografia, String fotoPerf
             throw new IllegalArgumentException("Use até 80 caracteres no nome e 500 na biografia.");
         }
         if (!fotoPerfil.isEmpty()) {
-            boolean png = fotoPerfil.startsWith("data:image/png;base64,");
-            boolean jpeg = fotoPerfil.startsWith("data:image/jpeg;base64,");
-            if ((!png && !jpeg) || fotoPerfil.length() > 700000) {
-                throw new IllegalArgumentException("Use uma imagem PNG ou JPEG de até 512 KB.");
+            validarFoto(fotoPerfil);
+        }
+    }
+
+    private static void validarFoto(String foto) {
+        String formato;
+        int inicio;
+        if (foto.startsWith(PNG)) {
+            formato = "PNG";
+            inicio = PNG.length();
+        } else if (foto.startsWith(JPEG)) {
+            formato = "JPEG";
+            inicio = JPEG.length();
+        } else {
+            throw new IllegalArgumentException(FOTO_INVALIDA);
+        }
+        if (foto.length() - inicio > LIMITE_BASE64) {
+            throw new IllegalArgumentException(FOTO_INVALIDA);
+        }
+        byte[] bytes;
+        try {
+            bytes = Base64.getDecoder().decode(foto.substring(inicio));
+        } catch (IllegalArgumentException erro) {
+            throw new IllegalArgumentException(FOTO_INVALIDA, erro);
+        }
+        if (bytes.length > LIMITE_BYTES) {
+            throw new IllegalArgumentException(FOTO_INVALIDA);
+        }
+
+        try (var imagem = new MemoryCacheImageInputStream(new ByteArrayInputStream(bytes))) {
+            var leitores = ImageIO.getImageReaders(imagem);
+            if (!leitores.hasNext()) {
+                throw new IllegalArgumentException(FOTO_INVALIDA);
             }
-            byte[] bytes = Base64.getDecoder().decode(fotoPerfil.substring(fotoPerfil.indexOf(',') + 1));
-            boolean assinatura = png ? bytes.length >= 8 && bytes[0] == (byte) 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4e && bytes[3] == 0x47 && bytes[4] == 13 && bytes[5] == 10 && bytes[6] == 26 && bytes[7] == 10
-                    : bytes.length >= 3 && bytes[0] == (byte) 0xff && bytes[1] == (byte) 0xd8 && bytes[2] == (byte) 0xff;
-            if (!assinatura || bytes.length > 524288) {
-                throw new IllegalArgumentException("Imagem inválida ou maior que 512 KB.");
+            var leitor = leitores.next();
+            try {
+                leitor.setInput(imagem, true, true);
+                if (!formato.equalsIgnoreCase(leitor.getFormatName())) {
+                    throw new IllegalArgumentException(FOTO_INVALIDA);
+                }
+                if ((long) leitor.getWidth(0) * leitor.getHeight(0) > LIMITE_PIXELS) {
+                    throw new IllegalArgumentException("A foto de perfil deve ter até 16 megapixels.");
+                }
+                leitor.read(0);
+            } finally {
+                leitor.dispose();
             }
+        } catch (IOException erro) {
+            throw new IllegalArgumentException(FOTO_INVALIDA, erro);
         }
     }
 }

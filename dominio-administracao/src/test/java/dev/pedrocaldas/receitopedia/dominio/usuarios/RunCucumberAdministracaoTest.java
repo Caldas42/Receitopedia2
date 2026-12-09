@@ -9,7 +9,7 @@ import org.junit.platform.suite.api.Suite;
 
 @Suite
 @IncludeEngines("cucumber")
-@SelectPackages("dev.pedrocaldas.receitopedia.dominio.usuarios")
+@SelectPackages({"dev.pedrocaldas.receitopedia.dominio.usuarios", "dev.pedrocaldas.receitopedia.dominio.pessoas"})
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty")
 public class RunCucumberAdministracaoTest {
 }
